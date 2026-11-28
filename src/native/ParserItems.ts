@@ -110,7 +110,7 @@ abstract class Parser {
   name: string;
   icon: string;
   settings: ParserDetail;
-  infoGeneratorName: InfoGeneratorName = "NovelUpdate";
+  infoGeneratorName?: InfoGeneratorName;
   type: ParserType = "Novel";
   minVersion?: number;
   protected: boolean = false;
@@ -123,7 +123,7 @@ abstract class Parser {
     type?: ParserType
   ) {
     this.url = url;
-    this.http = new HttpHandler();
+    this.http = new HttpHandler(undefined, name);
     this.name = name;
     this.icon = (url?.join(icon) ?? "") as string;
     this.settings = new ParserDetail();

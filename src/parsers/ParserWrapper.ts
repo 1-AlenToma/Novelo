@@ -36,7 +36,6 @@ export default class ParserWrapper extends Parser {
   webNovel: WebNovel;
   animeInfo: MyAnimeList;
   animePlanetInfo: AnimePlanet;
-  infoGeneratorName: InfoGeneratorName = "NovelUpdate";
   infoEnabled: boolean = true;
 
   constructor(parser: Parser) {
@@ -132,7 +131,7 @@ export default class ParserWrapper extends Parser {
     folder: (target: Parser) => target.name,
     isDebug: () => Debugger.parserDebugger,
     argsOverride: (args: any[]) => {
-      return [args.firstOrDefault("url")];
+      return args.firstOrDefault("url")
     },
     updateIfTrue: (args: any) => {
       let url = args?.novelUpdateUrl;
@@ -152,28 +151,36 @@ export default class ParserWrapper extends Parser {
     item: DetailInfo,
     alertOnError?: boolean
   ) {
-    let novel = item;
-    if (Debugger.disableInfo)
-      return novel;
-    switch (this.infoGeneratorName) {
-      case "NovelUpdate":
-        novel = await this.novelUpdate.search(item);
-        if (!novel.novelUpdateUrl || novel.novelUpdateRating.empty())
-          novel = await this.webNovel.search(item);
-        break;
-      case "MyAnimeList":
-        novel = await this.animeInfo.search(item);
-        break;
-      case "AnimePlanet":
-        novel = await this.animePlanetInfo.search(item, (item.type ?? "manga").toLowerCase() as any);
-        break;
-      default:
-        novel = null;
-        break;
-    }
+    try {
+      let novel = item;
+      const type = novel.type ?? this.type ?? "Novel";
+      if (Debugger.disableInfo)
+        return novel;
+      switch (this.infoGeneratorName ?? "NovelUpdate") {
+        case "NovelUpdate":
+          novel = await this.novelUpdate.search(item);
+          if (!novel.novelUpdateUrl || novel.novelUpdateUrl.empty())
+            novel = await this.webNovel.search(item);
+          break;
+        case "MyAnimeList":
+          novel = await this.animeInfo.search(item);
+          break;
+        case "AnimePlanet":
+          novel = await this.animePlanetInfo.search(item, (item.type ?? "manga").toLowerCase() as any);
+          break;
+        default:
+          novel = await this.animePlanetInfo.search(item, (type ?? "manga").toLowerCase() as any);
+          break;
+      }
 
-    if (alertOnError) this.showError();
-    return novel;
+      if (alertOnError) this.showError();
+      if (!novel.novelUpdateUrl || novel.novelUpdateUrl.empty())
+        return null;
+      return novel;
+    } catch (e) {
+      console.error("Error in novelInfo", e);
+      throw e;
+    }
   }
 
   @Memo({

@@ -172,9 +172,8 @@ class Player {
     }
   }
 
-  getImage = async (...href: IImage[]) => {
+  async getImage(...href: IImage[]): Promise<{ cn: any, path?: string, }[]> {
     try {
-
       let imgs: (IImage & { cn: any, path?: string, })[] = [];
       let path = this.novel?.imagePath as string;
       if (path) {
@@ -186,7 +185,7 @@ class Player {
           }
 
           if (image.src && (image.src?.has(" header") || ["http", "https", "www"].some(x => image.src?.startsWith(x)))) {
-            imgs.push({ ...image, cn: await context.parser.current.http.imageUrlToBase64(image.src) });
+            imgs.push({ ...image, cn: (await context.parser.current.http.imageUrlToBase64(image.src))?.base64 });
             continue;
           }
           if (image.src.isBase64Url()) {
@@ -209,7 +208,7 @@ class Player {
           }
 
           if (image.src && (image.src?.has(" header") || ["http", "https", "www"].some(x => image.src?.startsWith(x)))) {
-            imgs.push({ ...image, cn: (await context.parser.current.http.imageUrlToBase64(image.src)) });
+            imgs.push({ ...image, cn: (await context.parser.current.http.imageUrlToBase64(image.src))?.base64 });
             continue;
           }
         }

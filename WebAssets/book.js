@@ -301,13 +301,13 @@ window.imageRetry = (event, btn) => {
 
 };
 
-const loadImages = (view, option) => {
+const loadImages = async (view, option) => {
     if (typeof view == "string") {
         const item = document.createElement("div");
         item.innerHTML = view;
         view = item;
     } else return view;
-    const imgs = Array.from(view.querySelectorAll("img"));
+    const imgs = await getImageInfos(Array.from(view.querySelectorAll("img")));
     for (let img of imgs) {
         setId(img);
         const src = img.getAttribute("src") || "";
@@ -317,8 +317,11 @@ const loadImages = (view, option) => {
             if (!iBase64Data)
                 img.setAttribute("src", `${document.body.getAttribute("imageaddress")}/${encodeURIComponent(src)}/${img.id}`);
             if (option.type == "Manga") {
+                let imgHeight = img.getAttribute("height")
                 const imgContainer = document.createElement("div");
                 imgContainer.className = "lazy";
+                if (imgHeight)
+                    imgContainer.style.minHeight = imgContainer.style.height = imgHeight + "px";
                 img.replaceWith(imgContainer);
                 imgContainer.appendChild(img);
                 img.setAttribute("onload", "this.parentNode.classList.add('loaded'); this.classList.add('loaded')");
@@ -337,6 +340,55 @@ const loadImages = (view, option) => {
 }
 
 
+const getImageInfos = async (images) => {
+    // Filter out empty or Base64 data URIs
+    images.forEach(setId);
+    const validUrls = [
+        ...new Set(
+            images
+                .map((x) => ({
+                    src: encodeURIComponent(x.getAttribute("src") ?? ""),
+                    id: x.getAttribute("id")
+                }))
+                .filter((x) => x.src && !x.src.startsWith("data:"))
+        ),
+    ];
+
+    if (validUrls.length === 0) return images;
+
+    try {
+        const res = await fetch(document.body.getAttribute("imagesizeaddress"), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            }, // Good practice for Nitro JSON parsing
+            body: JSON.stringify({
+                srcS: validUrls
+            }),
+        });
+
+        if (!res.ok) return images;
+
+        const results = await res.json();
+        for (let item of results) {
+            if (!item.width || !item.height) continue;
+
+            const matchingImgs = images.filter((x) => x.getAttribute("id") === item.id);
+            for (let img of matchingImgs) {
+                img.setAttribute("width", item.width);
+                img.setAttribute("height", item.height);
+                // Ensures responsive scaling while preserving exact aspect ratio
+                img.style.aspectRatio = `${item.width} / ${item.height}`;
+            }
+        }
+    } catch (e) {
+        alert(e);
+    }
+
+    return images;
+};
+
+
 
 const pageSleeper = (ms) => new Promise(r => setTimeout(r, ms))
 let createTimer = undefined;
@@ -351,7 +403,7 @@ const create = async (option) => {
         div.id = "chapter";
         div.className = "novel";
         document.body.appendChild(div);
-        option.content = loadImages(cleanHtml(option.content), option);
+        option.content = await loadImages(cleanHtml(option.content), option);
         chapter = getElements(option.content);
 
         let text = option.scrollType == "Pagination" ? chapter.map(x => x.outerHTML) : chapter;

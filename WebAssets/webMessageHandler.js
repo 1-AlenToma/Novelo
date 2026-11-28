@@ -14,31 +14,58 @@ const createWebViewUid = () => {
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 11)}`;
 };
 
+const formatLogArg = (arg) => {
+    if (arg instanceof Error) {
+        return {
+            name: arg.name,
+            message: arg.message,
+            stack: arg.stack,
+            toString: arg.toString(),
+        };
+    }
+    return arg;
+};
+
 const logger = {
     log: (...args) => {
         if (window.__DEV__) {
-            postToView({ type: "log", data: args });
+            postToView({
+                type: "log",
+                data: args.map(formatLogArg),
+            });
         }
     },
     error: (...args) => {
-        if (appSettings)
-            args.push(appSettings);
+        const formatted = args.map(formatLogArg);
+        if (typeof appSettings !== "undefined" && appSettings) {
+            formatted.push(appSettings);
+        }
 
-        if (window.__DEV__)
-            postToView({ type: "error", data: args });
+        if (window.__DEV__) {
+            postToView({
+                type: "error",
+                data: formatted,
+            });
+        }
     },
     warn: (...args) => {
-        if (window.__DEV__)
-            postToView({ type: "warn", data: args });
-    }
-}
+        if (window.__DEV__) {
+            postToView({
+                type: "warn",
+                data: args.map(formatLogArg),
+            });
+        }
+    },
+};
+
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const requests = new Map();
 
 const postToView = (item) => {
-    window.ReactNativeWebView?.postMessage(JSON.stringify(item));
+    const payload = typeof item === "string" ? item : JSON.stringify(item);
+    window.ReactNativeWebView?.postMessage(payload);
 };
 
 const sendRequest = (type, data, timeoutMs = 1800000) => {
@@ -87,7 +114,7 @@ const handleMessage = (event) => {
             }
         }
     } catch (e) {
-        logger.error("error receeving massage")
+        //  logger.log("handleMessage receeving error massage", e, "Data:", event.data)
         // Ignore non-JSON messages from the host page
     }
 };

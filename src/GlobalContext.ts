@@ -2,6 +2,7 @@ import dbContext from "./db/dbContext";
 import AppSettings from "./db/AppSettings";
 import DownloadManager from "./native/DownloadManager";
 import Html from "./native/Html";
+import {ImageTempCacher} from "./native/TempCacher";
 import Notification from "./native/Notification";
 import {
     Value,
@@ -10,7 +11,7 @@ import {
     DetailInfo,
     ParserDetail,
     SearchDetail,
-    Parser,
+    Parser
 } from "./native/ParserItems";
 
 import { Dimensions, Keyboard, LogBox, Platform } from "react-native";
@@ -49,7 +50,7 @@ const globalHttp = new HttpHandler();
 let currentParser = ParserWrapper.getAllParsers("ReadNovelFull") as ParserWrapper;
 const downloadManager = new DownloadManager();
 const cache = new FileHandler(FilesPath.Cache, "Cache");
-const imageTempCache = new FileHandler(FilesPath.ImageTemp, "Cache");
+const imageTempCache = new ImageTempCacher(FilesPath.ImageTemp, "Cache");
 const zip = new FilesZipper();
 const notification = new Notification();
 const privateData = new FileHandler(FilesPath.Private, "File");

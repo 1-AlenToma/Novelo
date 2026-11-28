@@ -5,9 +5,12 @@ import { Asset } from "expo-asset";
 import Fonts from "../assets/Fonts";
 import MapCacher from "./MapCacher";
 import { Base64 } from 'js-base64';
+import { ImageInfo } from '../Types';
+let noImage = require("../assets/noimage.png");
 
 
-const tempImageData = new MapCacher<any>(200);
+const tempImageData = new MapCacher<ImageInfo<{ cn?: string }>>(200);
+
 
 class HttpServer {
     address: string = "";
@@ -54,12 +57,25 @@ class HttpServer {
         this.server = new httpService.HttpServer();
         this.server.start(this.port, async (request) => {
             const { method, path } = request;
-            //console.log(`Received request: ${method} ${path}`, request);
+            if (method === "OPTIONS") {
+                return {
+                    statusCode: 204,
+                    headers: {
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+                        "Access-Control-Max-Age": "86400", // Cache preflight for 24 hours so it doesn't repeat on every request
+                    },
+                    body: "",
+                };
+            }
             // parse paramsJson if any
             let paramsJson: any = {};
             try {
                 if (request.body) paramsJson = JSON.parse(request.body);
             } catch (e) { }
+            //  console.log(`Received request: ${method} ${path}`, "body:", paramsJson);
+            // console.warn("path", this.getRoute("/imagesSize/"), path, path.startsWith(this.getRoute("/imagesSize/")), method)
             try {
                 // ----------------------
                 // ROUTING
@@ -117,6 +133,92 @@ class HttpServer {
                     }
                 }
 
+                if (path.startsWith(this.getRoute("/imagesSize")) && method === "POST") {
+
+                    const { srcS } = paramsJson;
+                    //console.warn("validating image sizes", srcS)
+                    const data: { width: number; height: number; src: string }[] = []
+                    for (let img of srcS as { src: string; id: string }[]) {
+                        let src = img.src;
+                        if (src) {
+                            src = src.decodeURIComponentSafe();
+                            const imgKey = `${src}${context.player.book.name}${context.player.currentChapter.name}${context.player.novel.parserName}`;
+                            let item = tempImageData.get(imgKey) ?? await context.imageTempCache.get(src, context.player.novel.parserName);
+                            if (item && item.dimensions) {
+                                tempImageData.set(imgKey, item);
+                                data.push({ ...item.dimensions, ...img });
+                            }
+                        }
+                    }
+                    // console.warn(data.niceJson())
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(data)
+                    };
+
+                }
+
+                if (path.startsWith(this.getRoute("/ImageComponent/")) && method === "GET") {
+                    let { url } = this.queryString(path, this.getRoute("/ImageComponent/{url}"));
+                    url = url?.decodeURIComponentSafe() ?? noImage;
+                    let _source = noImage;
+                    const rHeaders = request.headers ?? {};
+                    const headers = {
+                        Referer: rHeaders.referer,
+                        "User-Agent": rHeaders["user-agent"]
+                    }
+                    for (let item in headers) {
+                        if (headers[item] == undefined)
+                            delete headers[item];
+                    }
+
+                    try {
+                        if (url) {
+                            if (url && typeof url === "string" && url.startsWith("[")) {
+                                // image selector
+                                _source = await context.parser.current.fetchSelectorImage(url);
+                            } else if (url && typeof url === "string" && !await url.isBase64UrlAsync() && url.toString().isLocalPath(true)) {
+                                console.log("isLocalPath", url.trimStr("/"))
+                                let data = await context.imageCache.read(url.trimStr("/"));
+                                if (data && !data.empty()) {
+                                    _source = data;
+                                }
+
+                            } else if (url && url.toString().has()) {
+
+                                if (typeof url == "string" && url.has("header")) {
+                                    let img = await context.parser.current.http.imageUrlToBase64(url, headers);
+                                    url = img?.base64;
+                                } else if (url && typeof url == "string" && url.startsWith("Cached_"))
+                                    url = (await context.imageTempCache.read(url.trimStr("Cached_")))?.safeSplit("\n", 1);
+                                else if (url && typeof url == "string" && await url.isBase64UrlAsync())
+                                    url = await url.toBase64UrlAsync();
+                                else url = (await context.parser.current.http.imageUrlToBase64(url, headers))?.base64;
+
+                                _source = url ?? noImage;
+                            }
+                        }
+                    } catch (e) {
+                        console.error("imageErro", e)
+                        _source = noImage;
+                    }
+                    let uint8 = typeof _source == "string" && await _source.isBase64UrlAsync() ? Base64.toUint8Array((await _source.toBase64UrlAsync()).split(',')[1]) : _source
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "image/png",
+                            "Content-Length": typeof uint8 == "object" ? uint8.byteLength.toString() : uint8,
+                        },
+                        body: typeof uint8 == "object" ? uint8.buffer as any : uint8, // Nitro supports Uint8Array as binary body
+                    };
+
+                }
+
                 // ----------------------
                 // IMAGES (return bytes)
                 // ----------------------
@@ -136,11 +238,13 @@ class HttpServer {
                             data = (await context.player.getImage({ src: decodedSrc, id })).firstOrDefault();
                             if (!data || !data.cn)
                                 console.warn("image could not be found")
-                                
+
                         }
-                        let base64Data = data && data.cn && typeof data.cn == "string" ? data.cn.toBase64Url().split(',')[1] : undefined;
+                        let base64Data = data && (data.base64 || (data.cn && typeof data.cn == "string")) ? (await (data.cn ?? data.base64).toBase64UrlAsync()).split(',')[1] : undefined;
                         if (base64Data && base64Data.has()) {
+                            data = context.imageTempCache.info(base64Data);
                             tempImageData.set(imgKey, data);
+
                             // write data to a temporary file
                             let uint8 = Base64.toUint8Array(base64Data);
 
@@ -148,7 +252,10 @@ class HttpServer {
                                 statusCode: 200,
                                 headers: {
                                     "Access-Control-Allow-Origin": "*",
-                                    "Content-Type": "image/png"
+                                    "Content-Type": "image/png",
+                                    "Content-Length": uint8.byteLength.toString(),
+                                    "X-Image-Width": data?.dimensions?.width?.toString() || "0",
+                                    "X-Image-Height": data?.dimensions?.height?.toString() || "0",
                                 },
                                 body: uint8.buffer as any, // Nitro supports Uint8Array as binary body
                             };
@@ -170,12 +277,12 @@ class HttpServer {
                     };
                 }
             } catch (e) {
-                console.error("HttpServerError", e);
-                return { statusCode: 500, body: "" };
+                console.error("HttpServerError", path, e);
+                return { statusCode: 500, body: "", headers: { "Access-Control-Allow-Origin": "*" } };
             }
 
             // fallback
-            return { statusCode: 404, body: "Not found" };
+            return { statusCode: 404, body: "Not found", headers: { "Access-Control-Allow-Origin": "*" } };
         }, {
             host: "0.0.0.0",
             autoRestart: true

@@ -20,8 +20,8 @@ export default class ImageCache extends FileHandler {
       file = this.dir.path("db", file, imgName);
       //console.log("fileName", getFileInfo(path, this.dir), "imgurl", imgUrl);
       let imgContent = await context.parser.current.http.imageUrlToBase64(imgUrl);
-      if (imgContent && typeof imgContent == "string" && imgContent.length > 10) {
-        let data = await this.write(file, imgContent);
+      if (imgContent && imgContent.base64) {
+        let data = await this.write(file, imgContent.base64);
         console.info("image written", data)
         return data ?? file;
       }

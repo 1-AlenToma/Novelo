@@ -12,7 +12,7 @@ class AnimePlanet extends NovelInfo {
     async search(item: DetailInfo, type: "manga" | "anime" = "manga") {
         try {
             let url = this.url.join(`/autocomplete`).query({
-                type: type ?? "manga",
+                type: (type ?? "manga").toLowerCase(),
                 show_slug: false,
                 q: item.name.replace(/ /g, "+")
             });

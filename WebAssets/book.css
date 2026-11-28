@@ -199,6 +199,7 @@
             height: 35px;
         }
 
+
         /* spinner */
         .lazy::before {
             content: "";
@@ -226,8 +227,11 @@
             display: none;
         }
 
-        .lazy.loaded img {
+        .lazy.loaded img,
+        .lazy.loaded {
             display: block !important;
+            height: auto !important;
+            min-height: auto !important;
         }
 
         /* error state */

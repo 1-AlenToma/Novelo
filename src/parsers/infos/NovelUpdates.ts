@@ -24,11 +24,7 @@ class NovelUpdate extends NovelInfo {
       html_0
         .find(".search_title a")
         .forEach(x => {
-          if (
-            item.name == x.text ||
-            (serUrl.empty() &&
-              x.text.splitSearch(item.name))
-          ) {
+          if (item.name == x.text || (serUrl.empty() && x.text.splitSearch(item.name))) {
             serUrl = x.url("href");
           }
         });
@@ -36,7 +32,7 @@ class NovelUpdate extends NovelInfo {
       if (!serUrl.empty()) {
         item.novelUpdateUrl = serUrl;
         let html_1 = (
-          await this.http.get_html(
+          await this.http.web_view(
             serUrl,
             this.url
           )

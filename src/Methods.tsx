@@ -338,8 +338,10 @@ const newId = () => {
   return ("id" + uuid.v4() as string).replace(/-/g, "");
 };
 
-const sleep = (ms: number) => {
-  return new Promise(r => setTimeout(r, ms));
+const sleep = (minMs: number, maxMs?: number) => {
+  maxMs = maxMs ?? minMs +10;
+  const delay = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+  return new Promise((resolve) => setTimeout(resolve, delay));
 };
 
 function proc(partialValue, totalValue) {

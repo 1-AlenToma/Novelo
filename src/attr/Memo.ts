@@ -18,7 +18,7 @@ const getKey = (
   }
 
   if (option.keyModifier !== undefined) {
-    key += option.keyModifier(target, key);
+    key = option.keyModifier(target, key);
   }
 
   key =

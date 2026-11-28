@@ -22,7 +22,15 @@ class MyAnimeList extends NovelInfo {
 
             let debugg = false;
 
-            let data = (await this.http.web_view(url, this.url)).json;
+            let data = (await this.http.web_view(url, this.url, {
+                props: {
+                    ajax: {
+                        method: "formPost",
+                        url: url,
+                        type: "get"
+                    }
+                }
+            })).json;
             if (!data || !data.categories || !data.categories.has())
                 return item;
 

@@ -201,11 +201,11 @@ export default () => {
                 uri: x.url
               }}
               onError={(e) => {
-                x.func("")
+                //  x.func("")
                 console.error("WebViewLoadError", x.url, e);
               }}
               onHttpError={(e) => {
-                // x.func("")
+                timers[i](() => exec(x), 20000);
                 console.error("onHttpError", i, e.nativeEvent.statusCode);
               }}
 

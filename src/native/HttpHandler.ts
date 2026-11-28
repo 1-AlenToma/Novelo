@@ -1,6 +1,7 @@
-import { Ajax, WebViewProps } from "../Types";
+import { Ajax, ImageInfo, WebViewProps } from "../Types";
 import Html from "./Html";
 import { newId } from "react-native-short-style";
+import { Base64 } from "js-base64";
 
 const createKey = (...args) => {
   return JSON.stringify(args).replace(/(\/|-|\.|:|"|'|\{|\}|\[|\]|\,| |\’)/gim, "");
@@ -68,13 +69,15 @@ const getFetch = async (
         data.status === 408 ||
         data.status == 429
       )
-        throw new Error(
-          `${data.status} Request Timeout`
-        );
+        throw new Error(`${data.status} Request Timeout`);
+
+      console.error("somthing did happend the data is not ok", await data.text())
       // For any other server error
       throw new Error(data.status.toString());
+
     }
   } catch (e) {
+    console.error(e);
     httpHandler.clearOperations(timer.id);
     htmlContext.globalTemp.delete(key);
     if (httpHandler.subressErrors) {
@@ -144,7 +147,7 @@ class HttpValue {
     try {
       if (text.indexOf("{") !== -1 || text.indexOf("[") != 1)
         return JSON.parse(text);
-    } catch (e) { __DEV__ && console.warn("Json Error", e) }
+    } catch (e) { __DEV__ && console.warn("Json Error", e, text) }
 
     return text;
   }
@@ -175,6 +178,7 @@ class HttpHandler {
   operations: Map<string, FetchTimer> = new Map<string, FetchTimer>();
   subressErrors: boolean = false;
   baseHeader?: undefined | Object;
+  parserName?: string;
   clearOperations(operationId?: string, abort?: boolean) {
     if (operationId) {
       this.operations.get(operationId)?.clear(abort);
@@ -186,8 +190,9 @@ class HttpHandler {
       }
     }
   }
-  constructor(ignoreAlert?: boolean) {
+  constructor(ignoreAlert?: boolean, parserName?: string) {
     this.ignoreAlert = ignoreAlert === true;
+    this.parserName = parserName;
   }
   header(options?: any) {
     try {
@@ -344,10 +349,10 @@ class HttpHandler {
       return null;
     }
   }
-  async imageUrlToBase64(url: string, header?: any, timeoutMs = 20000) {
+  async imageUrlToBase64(url: string, header?: any, timeoutMs = 20000): Promise<ImageInfo<HttpError> | undefined> {
     if (!url)
-      return url;
-    if (await url.isBase64UrlAsync()) return url.toBase64UrlAsync();
+      return "" as any;
+    if (await url.isBase64UrlAsync()) return context.imageTempCache.info(await url.toBase64UrlAsync()) as any;
     __DEV__ && console.log("base64Img", url)
     const controller = new AbortController();
     let timeout = undefined
@@ -356,7 +361,7 @@ class HttpHandler {
       header = header ?? {};
       let useWebView = false;
       let cacheIt = false;
-      let parserName = undefined;
+      let parserName = this.parserName;
       if (typeof url == "string" && url.has("header")) {
         const h = JSON.parse(url.split("header")[1].substring(1));
         url = url.split("header")[0].trim();
@@ -383,46 +388,51 @@ class HttpHandler {
             imageSelector: {
               selector: "img",
               attr: "src",
-              parserName: "global"
+              parserName: parserName ?? "global"
             }
           }
         });
 
         let img = await html.html.first("img").attr("src").toBase64UrlAsync();
         if (img && typeof img == "string" && img.startsWith("Cached_"))
-          img = (await context.imageTempCache.read(img.trimStr("Cached_")))?.safeSplit("\n", 1);
-        return img;
-
+          return await context.imageTempCache.get(img);
       }
       let imagePath = cacheIt && parserName ? parserName.path(`${url.cleanFileName()}.json`) : undefined;
       if (imagePath) {
         if (await context.imageTempCache.exists(imagePath))
-          return (await context.imageTempCache.read(imagePath.trimStr("Cached_")))?.safeSplit("\n", 1);
+          return await context.imageTempCache.get(imagePath);
       }
 
 
       const response = await fetch(url, { ...this.header(header), signal: useWebView ? undefined : controller.signal });
-      const blob = await response.blob();
+      //const blob = await response.blob();
+      const arrayBuffer = await response.arrayBuffer();
+      const uint8 = new Uint8Array(arrayBuffer);
+      const base64 = `data:image/jpg;base64,${Base64.fromUint8Array(uint8)}`;
 
-      return await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const base64 = `data:image/jpg;base64,${reader.result.toString().safeSplit(",", 1)}`
-          if (imagePath)
-            await context.imageTempCache.write(imagePath, `${new Date().toDateString()}\n${base64}`);
-
-          resolve(base64);
-        }
-        reader.onerror = () => {
-          console.error("base64Image not found");
-          resolve("");
-        };
-        reader.readAsDataURL(blob);
-      });
+      if (imagePath) {
+        return await context.imageTempCache.addImage(base64, imagePath);
+      }
+      return context.imageTempCache.info(base64);
+      /*  return await new Promise<ImageInfo<HttpError> | undefined>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const base64 = `data:image/jpg;base64,${reader.result.toString().safeSplit(",", 1)}`
+            if (imagePath)
+              resolve(await context.imageTempCache.addImage(base64, imagePath));
+            else
+              resolve(context.imageTempCache.info(base64));
+          }
+          reader.onerror = () => {
+            console.error("base64Image not found");
+            resolve(undefined);
+          };
+          reader.readAsDataURL(blob);
+        });*/
     } catch (e: any) {
       if (e.name === "AbortError") console.warn("Fetch aborted due to timeout:", url);
       else console.error("HttpError", e);
-      return new HttpError(e);
+      return new HttpError(e) as any;
     } finally {
       clearTimeout(timeout);
     }

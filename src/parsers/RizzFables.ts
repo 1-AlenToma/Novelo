@@ -73,7 +73,6 @@ export default class RizzFables extends Parser {
 
 
     parse(json?: any[]) {
-
         let items = (json ?? []).map(f => {
             return LightInfo.n()
                 .set("name", f.title)
@@ -91,8 +90,6 @@ export default class RizzFables extends Parser {
     }
 
     async search(options: SearchDetail) {
-
-
         let url = "/Index/filter_series"
         let form = new FormData();
         if (options.text?.has() != true) {
@@ -152,20 +149,17 @@ export default class RizzFables extends Parser {
             .set("status", imptd.find(x => x.text.has("Status")).run("i -> text"))
             .set("rating", "")
             .set("lastUpdated", imptd.find(x => x.text.has("Updated On")).run("i -> text"))
-            .set("parserName", this.name);
-
-
-
-        item.set("chapters",
-            body.findAll("#chapterlist li")
-                .map(a => {
-                    const dNmum = a.attr("data-num")
-                    return ChapterInfo.n()
-                        .set("name", dNmum.has() ? `Chapter ${dNmum}` : a.run("a span:first-child -> remove::i -> text").replace(/\r?\n|\r/g, ""))
-                        .set("url", a.run("a -> url::href"))
-                        .set("parserName", this.name)
-                }).reverse()
-        );
+            .set("parserName", this.name)
+            .set("chapters",
+                body.findAll("#chapterlist li")
+                    .map(a => {
+                        const dNmum = a.attr("data-num")
+                        return ChapterInfo.n()
+                            .set("name", dNmum.has() ? `Chapter ${dNmum}` : a.run("a span:first-child -> remove::i -> text").replace(/\r?\n|\r/g, ""))
+                            .set("url", a.run("a -> url::href"))
+                            .set("parserName", this.name)
+                    }).reverse()
+            );
         return item;
     }
 }

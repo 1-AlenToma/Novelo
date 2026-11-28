@@ -10,6 +10,7 @@ import Notification from "./Notification";
 export * from "./ParserItems";
 export * from "./EpubBuilder";
 export * from "./TTSManager";
+export * from "./TempCacher";
 
 
 export {

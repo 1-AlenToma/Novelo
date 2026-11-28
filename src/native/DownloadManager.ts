@@ -93,36 +93,51 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
   }
 
   private async downloadImages(html: string, parser: ParserWrapper) {
-    let images = html.htmlImagesSources().filter(x => x != null && x != undefined);
-    let htmlImages = [] as NovelFile[];
-    for (let img of images) {
-      try {
+    // 1. Filter out null/empty values and deduplicate URLs
+    const images = [
+      ...new Set(
+        html.htmlImagesSources().filter((x): x is string => Boolean(x))
+      ),
+    ];
 
-        while (true) {
-          let src = await parser.http.imageUrlToBase64(img);
-          if (src && typeof src == "string") {
+    const htmlImages: NovelFile[] = [];
+    const maxRetries = 3;
+
+    for (let i = 0; i < images.length; i++) {
+      const img = images[i];
+
+      try {
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
+          const src = await parser.http.imageUrlToBase64(img);
+
+          if (src && src.base64) {
             htmlImages.push({
               type: "Image",
-              content: src,
-              fileName: img
+              content: src.base64,
+              fileName: img.cleanFileName(),
             });
-            await sleep(1); // try later until success
 
+            // Sleep only if there are more images left to download
+            if (i < images.length - 1) {
+              await sleep(400, 1100);
+            }
             break;
-          } else if (src && (src as any).isNetwork?.()) {
-            await sleep(10000); // try later until success
-          } else break; // other issue, Image not found etc
-
+          } else if (src && src.isNetwork?.() && attempt < maxRetries) {
+            // Exponential backoff: 10s, 20s, etc. instead of an infinite loop
+            await sleep(10000 * attempt);
+          } else {
+            // Non-network error (e.g., 404 Not Found) or max retries reached
+            break;
+          }
         }
-
       } catch (e) {
-
+        console.error(`Failed to download image: ${img}`, e);
       }
     }
 
     return htmlImages;
-
   }
+
 
   async prepDownload(url: string, parserName: string, _protected: boolean, startFromIndex: number = 0) {
     this.prepItems.set(url, { url, parserName, protected: _protected, startFromIndex });

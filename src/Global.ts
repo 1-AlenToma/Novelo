@@ -613,7 +613,6 @@ String.prototype.has = function (selector: string) {
     if (!selector || selector.trim().length <= 0) return !(this.toString().empty());
     return (
         new String(this)
-            .toString()
             .toLowerCase()
             .indexOf(selector.toString().toLowerCase()) !== -1
     );

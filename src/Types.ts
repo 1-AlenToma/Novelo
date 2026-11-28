@@ -7,7 +7,8 @@ import {
   FilesZipper,
   Notification,
   Parser,
-  Html
+  Html,
+  ImageTempCacher
 } from "./native";
 import FileHandler from "./native/FileHandler"
 import { AppSettings, TableNames } from "./db";
@@ -32,6 +33,12 @@ export interface PlaybackStartPreset {
   description: string;
   firstChunk: 'clause' | 'sentence';
   firstChunkMaxWords: number;
+}
+
+export type ImageInfo<T extends object> = T & {
+  base64: string,
+  dimensions?: { width: number, height: number } | null,
+  date?: Date
 }
 
 export const PLAYBACK_START_PRESETS: PlaybackStartPreset[] = [
@@ -351,7 +358,7 @@ export type GlobalType =
     appSettings: AppSettings,
     cache: FileHandler,
     files: FileHandler,
-    imageTempCache: FileHandler,
+    imageTempCache: ImageTempCacher,
     imageCache: ImageCache,
     nav: {
       option: any;

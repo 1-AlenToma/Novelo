@@ -7,6 +7,7 @@ if (appSettings && typeof appSettings !== "string") {
 AssetsLinkEditor.loadFiles("webMessageHandler");
 
 const requiredCheck = [
+    "<title>Just a moment...</title>",
     "Please complete the challenge below to continue",
     "Please complete the security check",
     "Please stand by, while we are checking your browser",
@@ -71,7 +72,7 @@ const timerJs = function (js, timer, exec) {
             getCode(js, exec);
         }, timer ?? 0);
     } catch (e) {
-        logger.error(e.toString());
+        logger.error(e);
     }
 }
 
@@ -95,7 +96,7 @@ const pageReady = function (fn, js, timer) {
         }
     } catch (e) {
         if (window.__DEV__) alert(e);
-        logger.error(e.message);
+        logger.error(e);
     }
 };
 
@@ -117,26 +118,31 @@ const tryUntilSuccess = function (method, ...args) {
         }
         fn(...args);
     } catch (e) {
-        logger.error(e.toString());
+        logger.error(e);
     }
 }
 
 const postData = async (type, data, id) => {
-    id = id ?? appSettings.id;
-    let item = {
-        type,
-        id,
-        data
-    };
-
-    if (typeof data == "object") {
-        item = {
+    try {
+        id = id ?? appSettings.id;
+        let item = {
             type,
             id,
-            ...data
+            data
+        };
+
+        if (typeof data == "object") {
+            item = {
+                type,
+                id,
+                ...data
+            }
         }
+        postToView(item);
+    } catch (e) {
+        alert(e);
+        logger.error(e, "data:", type, data, id);
     }
-    postToView(item);
 }
 
 
@@ -170,7 +176,7 @@ const formPost = async function (ajax) {
             data: text
         })
     } catch (e) {
-        logger.error(e.message);
+        logger.error("Ajax Error", ajax, e);
     }
 }
 
@@ -193,7 +199,7 @@ const encodedPost = async function (ajax) {
             data: text
         })
     } catch (e) {
-        logger.error(e.message);
+        logger.error("ajaxError", ajax, e);
     }
 }
 
@@ -242,12 +248,13 @@ const fetchWebPToBase64 = async function (url, referer) {
 };
 
 
+
+
 const getHtml = async function (settings) {
     try {
         settings = settings ?? appSettings;
         let protection = requiredCheck;
         const props = settings.props;
-
         if (props && props.protectionIdentifier && props.protectionIdentifier.length > 0)
             protection = [...protection, ...props.protectionIdentifier];
         let text = document.documentElement.outerHTML;
@@ -267,6 +274,7 @@ const getHtml = async function (settings) {
         }
 
         if (props?.ajax) {
+            logger.log("Gott Ajax calls from webView")
             if (props.ajax.method == "encodedPost") {
                 encodedPost(props.ajax);
             }
@@ -354,7 +362,7 @@ const getHtml = async function (settings) {
         };
         postData("html", payload, settings.id);
     } catch (e) {
-        logger.error(e.toString());
+        logger.error(e);
     }
 };
 
@@ -386,5 +394,5 @@ try {
         postData("loaded", true);
     }, appSettings?.props?.timer ?? 5);
 } catch (e) {
-    logger.error(e.toString());
+    logger.error(e);
 }
