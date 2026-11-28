@@ -71,13 +71,12 @@ const getFetch = async (
       )
         throw new Error(`${data.status} Request Timeout`);
 
-      console.error("somthing did happend the data is not ok", await data.text())
+      // console.error("somthing did happend the data is not ok", await data.text())
       // For any other server error
       throw new Error(data.status.toString());
 
     }
   } catch (e) {
-    console.error(e);
     httpHandler.clearOperations(timer.id);
     htmlContext.globalTemp.delete(key);
     if (httpHandler.subressErrors) {
