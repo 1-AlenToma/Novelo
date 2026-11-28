@@ -35,7 +35,7 @@ const AD_BLOCKLIST = [
     "statcounter.com", "hotjar.com", "clarity.ms"
 ];
 
-const isAdUrl = function (url) {
+const isAdUrl = function(url) {
     if (!url) return false;
     return AD_BLOCKLIST.some(domain => url.toLowerCase().includes(domain));
 }
@@ -45,7 +45,7 @@ const blockedCheck = [
     "temporarily blocked",
 ];
 
-const getCode = function (js, exec) {
+const getCode = function(js, exec) {
     if (typeof js === "function") {
         if (exec)
             js();
@@ -63,7 +63,7 @@ const getCode = function (js, exec) {
 };
 
 
-const timerJs = function (js, timer, exec) {
+const timerJs = function(js, timer, exec) {
     try {
         if ((timer ?? 0) < 0)
             return getCode(js, exec);
@@ -76,7 +76,7 @@ const timerJs = function (js, timer, exec) {
     }
 }
 
-const pageReady = function (fn, js, timer) {
+const pageReady = function(fn, js, timer) {
     try {
         const eventName = fn || "load";
         const isLoadEvent = eventName === "load";
@@ -101,7 +101,7 @@ const pageReady = function (fn, js, timer) {
 };
 
 
-const checkProtection = function () {
+const checkProtection = function() {
     setTimeout(() => {
         const text = document.documentElement.outerHTML.toLowerCase();
         const isProtected = requiredCheck && requiredCheck.some(p => text.includes(p.toLowerCase()));
@@ -109,7 +109,7 @@ const checkProtection = function () {
     }, 300)
 }
 
-const tryUntilSuccess = function (method, ...args) {
+const tryUntilSuccess = function(method, ...args) {
     try {
         let fn = getCode(method);
         if (typeof fn !== "function") {
@@ -147,7 +147,7 @@ const postData = async (type, data, id) => {
 
 
 
-const formPost = async function (ajax) {
+const formPost = async function(ajax) {
     try {
         var data = new FormData();
         if (ajax.query && Array.isArray(ajax.query)) {
@@ -180,7 +180,7 @@ const formPost = async function (ajax) {
     }
 }
 
-const encodedPost = async function (ajax) {
+const encodedPost = async function(ajax) {
     try {
         const res = await fetch(ajax.url, {
             method: ajax.type.toUpperCase(),
@@ -203,7 +203,7 @@ const encodedPost = async function (ajax) {
     }
 }
 
-const fetchWebPToBase64 = async function (url, referer) {
+const fetchWebPToBase64 = async function(url, referer) {
     try {
         referer = referer ?? window.location.origin;
         if (!url || url === "undefined") return null;
@@ -250,7 +250,7 @@ const fetchWebPToBase64 = async function (url, referer) {
 
 
 
-const getHtml = async function (settings) {
+const getHtml = async function(settings) {
     try {
         settings = settings ?? appSettings;
         let protection = requiredCheck;
