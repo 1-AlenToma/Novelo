@@ -22,7 +22,7 @@ export default class MangaPill extends Parser {
         this.settings.searchEnabled = true;
         this.settings.genreMultiSelection = true;
         this.settings.searchCombination = ["Genre", "Status", "Group"];
-        this.minVersion = 157;
+        this.minVersion = 158;
     }
 
     private getImage(img: string, cacheIt?: boolean) {
@@ -140,12 +140,13 @@ export default class MangaPill extends Parser {
         const imgs = html
             .find("chapter-page img,chapter img, div.my-3 img")
             .map(x => {
+
                 const rawSrc = x.url("data-src|src")
-                if (!rawSrc || rawSrc.isAdUrl()) return "";
+                if (!rawSrc || rawSrc.isAdUrl()) return undefined;
                 const src = this.getImage(rawSrc, true);
-                return `<img src='${src}' loading="lazy" />`;
+                return x.toImageString(src);
             })
-            .filter(x => x !== "")
+            .filter(Boolean)
             .join("\n");
 
         return imgs;

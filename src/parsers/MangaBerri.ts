@@ -22,7 +22,7 @@ export default class MangaFire extends Parser {
         this.settings.searchEnabled = false;
         this.settings.genreMultiSelection = false;
         this.settings.searchCombination = [];
-        this.minVersion = 157;
+        this.minVersion = 158;
 
     }
 
@@ -97,9 +97,9 @@ export default class MangaFire extends Parser {
         let html = (await this.http.get_html(url, this.url)).html;
 
         let imgs = html.run("first::.reader-pages -> findAll::img")
-            .map(x => x.url("src|data-src") || x.attr("src|data-src"))
-            .filter(x => x && !x.isAdUrl())
-            .map(x => `<img loading="lazy" src="${x}"  />`).join("\n");
+            .map(x => x.toImageString("src|data-src"))
+            .filter(Boolean)
+            .join("\n");
         return imgs;
     }
 

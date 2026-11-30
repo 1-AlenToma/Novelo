@@ -22,7 +22,7 @@ export default class MangaKakalot extends Parser {
         this.settings.searchEnabled = false;
         this.settings.genreMultiSelection = false;
         this.settings.searchCombination = [];
-        this.minVersion = 157;
+        this.minVersion = 158;
         this.protected = true;
 
     }
@@ -123,13 +123,10 @@ export default class MangaKakalot extends Parser {
             }*/)
         ).removeScripts().html;
         let imgs = html.findAll("div[data-reader-column='true'] img, .container-chapter-reader img")
-            .map(x => {
-                const src = x.attr("src|data-src").has("Cached_") ? x.attr("src|data-src") : x.url("src|data-src", { Referer: this.url + "/", cacheIt: true, parserName: this.name });
-                if (src.isAdUrl())
-                    return undefined;
-                return `<img id="$id" loading="lazy" src='$src' />`.formatString(methods.newId(), src)
-            }).filter(Boolean)
-        return imgs.join("\n");
+            .map(x => x.toImageString("src|data-src", { Referer: this.url + "/", cacheIt: true, parserName: this.name }))
+            .filter(Boolean)
+            .join("\n");
+        return imgs;
     }
 
     async getChapters(uurl) {
@@ -151,20 +148,21 @@ export default class MangaKakalot extends Parser {
     }
 
     async detail(url: string) {
-        let html = (await this.http.web_view(url, this.url)).removeScripts().html;
+        let html = (await this.http.web_view(url, this.url)).removeScripts(true).html;
+        let json = html.findAll('script[type*="ld+json"]').one(x => /"@type"\s*:\s*(\[[^\]]*)?"(Audio)?Book"/i.test(x.html)).html.tryParse<any>();
         let body = html.find("body");
         let item = DetailInfo.n()
-            .set("name", body.run('.container h1, .manga-info-text h1 -> text'))
+            .set("name", json?.name ?? body.run('.container h1, .manga-info-text h1 -> text'))
             .set("url", url)
             .set("type", "Manga")
             .set("image", body.find('img.object-cover,.manga-info-pic img').url("src", { Referer: this.url + "/" }))
-            .set("decription", body.run(".prose-summary, #contentBox -> remove::h2 -> text"))
-            //.set("author", body.run('.manga-info-text a[href*="author"] -> text'))
+            .set("decription", json?.description ?? body.run(".prose-summary, #contentBox -> remove::h2 -> text"))
+            .set("author", json?.author?.map(x => x.name).join(","))
             //.set("authorUrl", body.run('.manga-info-text a[href*="author"] -> url::href'))
-            .set("genre", body.run('.container a[href*="genre"], .genres a -> map::text'))
+            .set("genre", json?.genre ?? body.run('.container a[href*="genre"], .genres a -> map::text'))
             .set("status", body.find('span:contains("Ongoing"), .manga-info-text li:contains("Ongoing")').hasValue ? "Ongoing" : "Completed")
-            //.set("rating", body.run('#rate_row_cmd -> text'))
-            // .set("lastUpdated", body.run('first::.manga-info-text li:contains("Last updated") -> text').safeSplit(":", 1))
+            .set("rating", json?.aggregateRating?.ratingValue)
+            .set("lastUpdated", json?.datePublished ?? body.run('first::.manga-info-text li:contains("Last updated") -> text').safeSplit(":", 1))
             .set("parserName", this.name);
         item.set("chapters", await this.getChapters(url))
 

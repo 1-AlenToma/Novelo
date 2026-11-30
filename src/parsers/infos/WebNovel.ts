@@ -16,12 +16,11 @@ class WebNovel extends NovelInfo {
                 keywords: item.name.replace(/ /g, "+")
             });
 
-            let html_0 = (await this.http.web_view(url, this.url)).html.$("body");
+            let html_0 = (await this.http.web_view(url, this.url)).removeScripts(true).html;
+            let itemList = html_0.findAll('script[type*="ld+json"]').one(x => /"@type"\s*:\s*(\[[^\]]*)?"ItemList"/i.test(x.html)).html.tryParse<any>();
             let serUrl = "";
-            // console.warn("hml", html_0.remove("script,style, input,svg").outerHtml)
-            html_0
-                .find(".infinite-scroll-component li > div > a")
-                .forEach(x => {
+            if (!itemList || !itemList?.itemListElement) {
+                html_0.find(".infinite-scroll-component li > div > a").forEach(x => {
                     let txt = x.attr("title");
                     if (txt?.empty())
                         txt = x.text;
@@ -29,7 +28,14 @@ class WebNovel extends NovelInfo {
                         serUrl = x.url("href");
                     }
                 });
-
+            } else {
+                itemList?.itemListElement.forEach(x => {
+                    let txt = x.name
+                    if (item.name == txt || (serUrl.empty() && txt.splitSearch(item.name))) {
+                        serUrl = x.url;
+                    }
+                });
+            }
             if (!serUrl.empty()) {
                 item.novelUpdateUrl = serUrl;
                 let html_1 = (
@@ -38,10 +44,10 @@ class WebNovel extends NovelInfo {
                         this.url,
                         { props: { timer: 800 } }
                     )
-                ).html.$("body");
-              //  console.warn("hml", html_1.remove("script,style, input,svg").outerHtml)
+                ).removeScripts(true).html
+                let json = html_1.findAll('script[type*="ld+json"]').one(x => /"@type"\s*:\s*(\[[^\]]*)?"(Audio)?Book"/i.test(x.html)).html.tryParse<any>()?.firstOrDefault();
                 if (!item.genre || !item.genre.has()) {
-                    item.genre = html_1
+                    item.genre = json?.genre ? [json?.genre] : html_1
                         .find("a[href*=stories]")
                         .map(x => x.text);
                 }
@@ -51,6 +57,9 @@ class WebNovel extends NovelInfo {
                         .find("[data-report-uiname='tag']")
                         .map(x => x.text.replace(/#\s/g, ""));
                 }
+
+                if (!item.rating && json?.aggregateRating)
+                    item.rating = json?.aggregateRating?.ratingValue;
 
                 /*  if (!item.status || item.status.empty()) {
                     item.status = html_1
@@ -70,24 +79,17 @@ class WebNovel extends NovelInfo {
                  }*/
 
                 if (!item.author || item.author.empty()) {
-                    item.author = html_1.find(
+                    item.author = json?.author?.name ?? html_1.find(
                         "a:[href*='profile']"
                     ).text;
                 }
 
-                if (
-                    !item.decription ||
-                    item.decription.empty()
-                ) {
-                    item.decription = html_1.find(
-                        "p:contains(Synopsis)"
-                    ).parent.first("div").text;
+                if (!item.decription || item.decription.empty()) {
+                    item.decription = json?.description ?? html_1.run("p:contains(Synopsis) -> parent -> first::div -> text")
                 }
 
                 if (!item.image || item.image.empty()) {
-                    item.image = html_1
-                        .find(".g_thumb img")
-                        .url("src");
+                    item.image = html_1.find(".g_thumb img").url("src");
                 }
 
                 /*  item.novelUpdateRating =

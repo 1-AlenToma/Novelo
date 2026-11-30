@@ -97,7 +97,7 @@ class Html {
     return new Html(this.getItems(selector), this.uurl);
   }
 
-  first(selector) {
+  first(selector?: any) {
     return new Html(this.getItems(selector).firstOrDefault(), this.uurl);
   }
 
@@ -234,11 +234,10 @@ class Html {
   url(key: string, header?: Record<string, any> & { uurl?: string, cacheIt?: boolean, parserName?: string }, serilize?: (value: string) => string) {
     let value: any = "";
     let uurl = this.uurl;
-    if (header && header.uurl)
-        {
-          uurl = header.uurl;
-          delete header.uurl;
-        }
+    if (header && header.uurl) {
+      uurl = header.uurl;
+      delete header.uurl;
+    }
     key.split("|").forEach(k => {
       if (!value || value.empty()) {
         value = this.elements.find(x => x.getAttribute(k) && x.getAttribute(k).length > 0)?.getAttribute(k);
@@ -252,6 +251,17 @@ class Html {
     if (header && value && value.length > 0)
       value += ` header=${JSON.stringify(header)}`
     return (value || "") as string;
+  }
+
+  toImageString(src: string, header?: Record<string, any> & { uurl?: string, cacheIt?: boolean, parserName?: string }, serilize?: (value: string) => string) {
+    if (!src)
+      return undefined
+    src = !/http(s)?/i.test(src) ? (this.attr(src).has("Cached_") ? this.attr(src) : (this.url(src, header, serilize) ?? this.attr(src))) : src;
+    if (src.isAdUrl())
+      return undefined;
+    let width = this.attr("width");
+    let height = this.attr("height");
+    return `<img id="$id" loading="lazy" src='$src' width="$w" height="$h" />`.formatString(methods.newId(), src, width, height);
   }
 }
 export default Html;

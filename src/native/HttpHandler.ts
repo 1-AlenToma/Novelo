@@ -115,10 +115,16 @@ class HttpValue {
     this.httpError = httpError;
   }
 
-  removeScripts() {
-    this.value = this.value
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+  removeScripts(retainData?: boolean) {
+    if (!retainData)
+      this.value = this.value
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+    else {
+      this.value = this.value
+        .replace(/<script\b(?![^>]*\btype\s*=\s*['"]?application\/ld\+json['"]?)[^>]*>[\s\S]*?<\/script>/gi, '')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+    }
 
     return this;
   }

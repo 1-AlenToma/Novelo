@@ -155,9 +155,7 @@ export default class MangaDex extends Parser {
             const id = manga.id;
             const coverRel = (manga.relationships || []).find((r: any) => r.type === "cover_art");
             const fileName = coverRel?.attributes?.fileName;
-            const coverUrl = fileName
-                ? this.getImage(`https://uploads.mangadex.org/covers/${id}/${fileName}.256.jpg`)
-                : "";
+            const coverUrl = fileName ? this.getImage(`https://uploads.mangadex.org/covers/${id}/${fileName}.256.jpg`) : "";
 
             return LightInfo.n()
                 .set("name", this.getLocalizedText(manga.attributes?.title))

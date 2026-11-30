@@ -112,6 +112,7 @@ declare global {
         formatString(...params: any[]);
         /** eg test={Prefix}Value */
         formatStringWithPrefix(id: string, ...params: any[]);
+        tryParse<T>(): T | undefined;
     }
 
     interface Number {
@@ -136,6 +137,32 @@ Date.prototype.formatDateMMDDYY = function (this: Date) {
     const yy = String(date.getFullYear()).slice(-2);
 
     return `${mm}/${dd}/${yy}`;
+}
+
+String.prototype.tryParse = function () {
+    try {
+        let str = String(this)
+            .trim()
+            // 1. Strip HTML comments and CDATA wrappers
+            .replace(/^(?:<!--|\/\*<!\[CDATA\[\*\/)\s*|\s*(?:-->|\/\*\]\]>\*\/)$/g, '')
+            // 2. Decode common HTML entities if extracted via .html
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, '&')
+            .replace(/&#39;|&apos;/g, "'")
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            // 3. Remove trailing commas before } or ]
+            .replace(/,\s*([}\]])/g, '$1');
+
+        if (!str || (!str.startsWith('{') && !str.startsWith('['))) {
+            return undefined;
+        }
+
+        return JSON.parse(str);
+    } catch (e) {
+        console.error('Failed to parse', String(this).trim(), e);
+        return undefined;
+    }
 }
 
 String.prototype.formatString = function (this: string, ...params: any[]) {
