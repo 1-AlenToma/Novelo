@@ -286,7 +286,8 @@ const getElements = (html) => {
 
         return element.innerHTML;
     } catch (e) {
-        alert(e);
+        if (window.__DEV__)
+            alert(e);
         throw e
     }
 }
@@ -382,7 +383,7 @@ const getImageInfos = async (images) => {
             }
         }
     } catch (e) {
-        alert(e);
+       
     }
 
     return images;
@@ -529,7 +530,8 @@ const create = async (option) => {
                     }
                 }
             } catch (e) {
-                alert(e)
+                if (window.__DEV__)
+                    alert(e);
             }
         }
         createMock();
@@ -1092,7 +1094,8 @@ window.addEventListener('click', function (event) {
             }
         }, 300);
     } catch (e) {
-        alert(e)
+        if (window.__DEV__)
+            alert(e);
     }
 });
 
@@ -1274,7 +1277,8 @@ try {
                 }, 5000);
             }
         } catch (e) {
-            alert(e)
+            if (window.__DEV__)
+                alert(e);
         }
     }
     psg();

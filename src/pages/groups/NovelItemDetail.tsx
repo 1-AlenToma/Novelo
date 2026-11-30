@@ -112,7 +112,7 @@ export default ({ ...props }: any) => {
     <View
       css="flex">
       <Modal addCloser={true} css="he-90% wi-95%" isVisible={state.showNovelUpdateWebView} onHide={locMem(() => state.showNovelUpdateWebView = false)}>
-        <View css="flex mat-30 mab-10">
+        <View css="flex mat-30 mab-10" ifTrue={state.showNovelUpdateWebView}>
           <WebView
             injectedJavaScript={methods.injectCSS(`.pgAdWrapper, #div-gpt-ad-noid_blank {
               display:none !important; visibility: hidden;opacity:0;
@@ -126,7 +126,6 @@ export default ({ ...props }: any) => {
             scalesPageToFit={true}
             originWhitelist={["*"]}
             scrollEnabled={true}
-            userAgent="Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
             setSupportMultipleWindows={false}
             style={locMem(
               {
@@ -536,9 +535,7 @@ export default ({ ...props }: any) => {
         <TabView
           css="flex ali-center invert pat-10 pab-10"
           disableScrolling={true}
-          ifTrue={() =>
-            state.novel.commentScript?.script?.has()
-          }
+          ifTrue={() => state.novel.commentScript?.script?.has() ?? false}
           icon={locMem({
             name: "comments",
             type: "FontAwesome",
