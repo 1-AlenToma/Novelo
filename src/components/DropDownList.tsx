@@ -26,7 +26,7 @@ export const DropDownLocalList = ({ items, visible, selectedValue, css, size, re
     const timer = useTimer(100);
     let values = undefined as any[] | undefined;
     if (globalContextKeys?.has()) {
-        context.hook(...globalContextKeys as any);
+        context.useHook(...globalContextKeys as any);
         values = globalContextKeys.map(x => getValueByPath(context, x));
     }
 
@@ -48,7 +48,7 @@ export const DropDownLocalList = ({ items, visible, selectedValue, css, size, re
                 isVisible={state.visible}
                 addCloser={true}
                 onHide={locMem(() => state.visible = false)}>
-                <View css="bac-transparent mat-15 fl-1 wi-100% he-100% mih-100 pal-5 pab-15">
+                <View css="bac-transparent fl-1 wi-100% he-100% mih-100 pal-5 pab-15">
                     <View css="wi-95% he-50 bac-transparent" ifTrue={enableSearch !== undefined && enableSearch !== false}>
                         <TextInput
                             serachBar={true}

@@ -112,7 +112,7 @@ export default ({ ...props }: any) => {
     <View
       css="flex">
       <Modal addCloser={true} css="he-90% wi-95%" isVisible={state.showNovelUpdateWebView} onHide={locMem(() => state.showNovelUpdateWebView = false)}>
-        <View css="flex mat-30 mab-10" ifTrue={state.showNovelUpdateWebView}>
+        <View css="flex mab-10" ifTrue={state.showNovelUpdateWebView}>
           <WebView
             injectedJavaScript={methods.injectCSS(`.pgAdWrapper, #div-gpt-ad-noid_blank {
               display:none !important; visibility: hidden;opacity:0;

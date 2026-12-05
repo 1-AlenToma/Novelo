@@ -1,6 +1,5 @@
 import * as React from "react";
-import { useAnimate } from "../hooks/useAnimate"
-import { AnimatedView } from "react-native-short-style";
+import { AnimatedView, useAnimate } from "react-native-short-style";
 
 export default ({
   children,

@@ -53,10 +53,6 @@ export default ({
   }
   let extra = locMem(controller == "Modal" ? { css: `he-${props.size} wi-95%` } : {}, props.size, controller)
   const CN = controller == "Modal" ? Modal : ActionSheet;
-  const Container = ready !== false ? ReadyView : React.Fragment;
-  let containerProps: any = {};
-  if (ready != false)
-    containerProps = { css: "bac-transparent", timeout: 2 };
   let ch: any[] = [];
   if (state.visible) {
     if (Array.isArray(children))
@@ -77,12 +73,13 @@ export default ({
       <CN
         {...props}
         {...extra}
+        lazyLoading={ready}
         speed={speed ?? 300}
         isVisible={state.visible}
         onHide={locMem(() => state.visible = false)}>
-        <Container {...containerProps}>
+        <React.Fragment>
           {ch}
-        </Container>
+        </React.Fragment>
       </CN>
     </>
   );

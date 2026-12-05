@@ -12,7 +12,7 @@ import { FilesPath } from "../Types";
 
 
 export default () => {
-    context.hook("appSettings.filesDataLocation", "appSettings.filesDataLocation");
+    context.useHook("appSettings.filesDataLocation", "appSettings.filesDataLocation");
     const state = buildState(() =>
     ({
         uri: context.appSettings.filesDataLocation ?? context.files.dir,

@@ -80,7 +80,12 @@ const EpubHandler = ({
           </ProgressBar>
         </View>
       </View>
-      <Modal addCloser={true} css="wi-90% he-200" isVisible={state.loadedEpubPath != undefined} disableBlurClick={true} onHide={locMem(() => { state.loadedEpubPath = undefined })}>
+      <Modal
+        addCloser={true}
+        css="wi-90% he-200"
+        isVisible={state.loadedEpubPath != undefined}
+        disableBlurClick={true}
+        onHide={locMem(() => { state.loadedEpubPath = undefined })}>
         <Text css="desc co-red fow-bold">Please how should the epub be treated as</Text>
         <ButtonGroup css="mat-15" selectedIndex={[types.findIndex(x => x == state.loadedEpubType)]} buttons={types} onPress={(x) => {
           state.loadedEpubType = types[x[0]];
@@ -150,7 +155,7 @@ const ItemRender = React.memo(({
   if (!name || !parserName || !url) return null;
   const { locMem, locMemo } = useFunc();
   let item: Book = { name, parserName, url } as any;
-  context.hook("parser.all", "appState.inBackground");
+  context.useHook("parser.all", "appState.inBackground");
   const [books, dataIsLoading] = context.db.Books.useQuery(
     context.db.Books.query.load("chapterSettings").where.column(x => x.url).equalTo(item.url),
     (items, op) => {
@@ -195,7 +200,7 @@ const ItemRender = React.memo(({
     loader.hide();
   }, books, fileItems)
 
-  item = locMemo(()=> books.find(x => x.url === item.url) ?? item, books);
+  item = locMemo(() => books.find(x => x.url === item.url) ?? item, books);
 
   const downloadEpub = locMem(async () => {
     let file = fileItems.find(

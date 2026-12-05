@@ -128,7 +128,7 @@ const FileBrowser = (
                             <Icon type="MaterialIcons" css="invertco" name="create-new-folder" />
                         </TouchableOpacity>
                         <Modal css={"he-200"} addCloser={true} isVisible={state.create} onHide={() => state.create = false}>
-                            <View css="mat-10 bac-transparent flex-1">
+                            <View css="bac-transparent flex-1">
                                 <TextInput
                                     placeholder="Folder Name"
                                     css="invert"

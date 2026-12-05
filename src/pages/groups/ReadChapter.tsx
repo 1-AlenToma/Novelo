@@ -71,7 +71,7 @@ const oSettings = ({
 const Modoles = () => {
   const loader = useLoader();
   const { locMem, locMemo } = useFunc();
-  context.hook(
+  context.useHook(
     "player.menuOptions",
     "player.menuOptions.textToTranslate",
     "player.menuOptions.textEdit",
@@ -103,17 +103,18 @@ const Modoles = () => {
         isVisible={context.player.menuOptions.comment != undefined}
         onHide={locMem(() => (context.player.menuOptions.comment = undefined))}
         css={"he-200"}>
-        {context.player.menuOptions.comment != undefined ? (<View css="flex mat:20 invert wi-95%">
-          <TextInput
-            onChangeText={locMem((x: string) =>
-              (context.player.menuOptions.comment = x)
-            )}
-            readOnly={true}
-            css="pa:5 bor:2 flg:1 clearboth"
-            multiline={true}
-            defaultValue={context.player.menuOptions.comment}
-          />
-        </View>
+        {context.player.menuOptions.comment != undefined ? (
+          <View css="flex invert wi-95%">
+            <TextInput
+              onChangeText={locMem((x: string) =>
+                (context.player.menuOptions.comment = x)
+              )}
+              readOnly={true}
+              css="pa:5 bor:2 flg:1 clearboth"
+              multiline={true}
+              defaultValue={context.player.menuOptions.comment}
+            />
+          </View>
         ) : null}
       </Modal>
       <Modal
@@ -122,7 +123,7 @@ const Modoles = () => {
         addCloser={true}
         css="he-80%">
         {context.player.menuOptions.textEdit != undefined ? <ScrollView>
-          <View css="flex mat:20 invert">
+          <View css="flex invert">
             <TextInput
               label="TextToEdit"
               onChangeText={locMem((x: string) => (context.player.menuOptions.textEdit.edit = x))}
@@ -188,7 +189,7 @@ const Modoles = () => {
         }
         onHide={locMem(() => context.player.menuOptions.textToTranslate = undefined)}
         css="he-80%">
-        {context.player.menuOptions.textToTranslate != undefined ? <View css="flex mat:20 invert">
+        {context.player.menuOptions.textToTranslate != undefined ? <View css="flex invert">
           <FormItem title="TranslateTo:" labelPosition="Left">
             <DropDownLocalList
               size={"80%"}
@@ -258,7 +259,7 @@ const Modoles = () => {
         onHide={locMem(() => context.player.menuOptions.define = undefined)}
         css="he-80%"
       >
-        {context.player.menuOptions.define != undefined ? <View css="flex mat:20">
+        {context.player.menuOptions.define != undefined ? <View css="flex">
           <View css="form flex">
             <WebView
               nestedScrollEnabled={true}
@@ -300,7 +301,7 @@ const Controller = ({ state, ...props }: any) => {
     "audioProgress"
   );
 
-  context.hook(
+  context.useHook(
     "player.showController",
     "player.showPlayer",
     "player._playing",
@@ -481,14 +482,13 @@ const Controller = ({ state, ...props }: any) => {
               )}
             >
               {() => (<View css="flex">
-                <Tabbs lazyLoading={true} css="mat-5" position="Top">
+                <Tabbs css="mat-5" position="Top">
                   <TabView
                     icon={locMem({
                       name: "format-font",
                       type: "MaterialCommunityIcons"
                     })}
-                    css="invert"
-                  >
+                    css="invert">
                     <FormItem title="LockScreen:" labelPosition="Top">
                       <CheckBoxList selectionType="Radio" labelPostion="Left" checkBoxType="RadioButton"
                         onChange={locMem((chks) => {

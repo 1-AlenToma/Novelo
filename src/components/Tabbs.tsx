@@ -7,7 +7,7 @@ import { NavigationContainer } from "@react-navigation/native";
 
 const Tab = createMaterialTopTabNavigator();
 
-export const Tabbs = ({ children, position, lazyLoading, css }: { children: React.ReactElement<TabItemProps>[], position: "Top" | "Bottom", lazyLoading: boolean, css?: any }) => {
+export const Tabbs = ({ children, position, lazyLoading, css }: { children: React.ReactElement<TabItemProps>[], position: "Top" | "Bottom", lazyLoading?: boolean, css?: any }) => {
   const { locMem, locMemo } = useFunc();
   const themeBackground = context.selectedThemeIndex == 1 ? "#000" : "#ffffff";
   const activeColor = context.selectedThemeIndex !== 1 ? "#000" : "#ffffff";

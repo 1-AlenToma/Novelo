@@ -12,6 +12,7 @@ export default ({
   buttons,
   disableTimer,
   renderValue,
+  disableValuePreview,
   ...props
 }: any) => {
   const timer = useTimer(1000);
@@ -93,9 +94,8 @@ export default ({
       <View css={`flex invert`} style={locMem({ maxWidth: buttons ? "75%" : "90%" })}>
         {children}
         <SliderView
-          onStartShouldSetResponder={locMem(() =>
-            false
-          )}
+          onStartShouldSetResponder={locMem(() => false)}
+          disableValuePreview={disableValuePreview === true}
           minimumTrackTintColor="#f17c7c"
           maximumTrackTintColor="#000000"
           step={1}

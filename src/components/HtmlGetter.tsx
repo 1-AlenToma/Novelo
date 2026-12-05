@@ -112,7 +112,7 @@ const ProtectionModal = React.memo(({ item, onHide }: { item?: WebViewFetchData,
 
 
 export default () => {
-  htmlContext.hook("html.updatedNr");
+  htmlContext.useHook("html.updatedNr");
   const state = buildState(() =>
   ({
     updateNr: 0,

@@ -46,7 +46,7 @@ export default function <T>({
   style?: any,
   enableSwap?: boolean
 }) {
-  context.hook(
+  context.useHook(
     "selectedThemeIndex",
     ...(hooks ?? [])
   );

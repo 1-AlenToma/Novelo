@@ -25,7 +25,7 @@ export default React.forwardRef(
     ref: any
   ) => {
 
-    const inputRef = React.useRef<typeof TextInput>(null);
+    const inputRef = React.useRef<any>(null);
     const state = buildState(() => ({
       visible: inputVisible || false,
       size: undefined as ISize | undefined,
@@ -46,7 +46,7 @@ export default React.forwardRef(
             isVisible={state.visible}
             onHide={locMem(() => state.visible = false)}
             css="he-80%">
-            <View css="flex mat:20">
+            <View css="flex">
               <TouchableOpacity
                 css="listButton bow:1 boc:#ccc juc:center ali:center mab:10 invert"
                 onPress={() => {
@@ -61,7 +61,7 @@ export default React.forwardRef(
                 ref={ref}
                 disableFullscreenUI={true}
                 inputMode="search"
-                {...props}
+                {...props as any}
                 onChangeText={t => state.txt = t}
                 style={[style, { flex: 1, textAlignVertical: props.multiline ? "top" : undefined }]}
               />
@@ -73,7 +73,7 @@ export default React.forwardRef(
             <TextInput
               disableFullscreenUI={true}
               inputMode="search"
-              {...props }
+              {...props as any }
               css={css}
               readOnly={true}
               style={locMem([style, { flexGrow: 1, width: 200, textAlignVertical: props.multiline ? "top" : undefined }], style, props.multiline)}
@@ -133,7 +133,7 @@ export default React.forwardRef(
           textAlignVertical={props.multiline ? "top" : undefined}
           inputMode="search"
           placeholderTextColor={context.selectedThemeIndex == 0 ? "#000000" : "#FFFFFF"}
-          {...props}
+          {...props as any}
           onChangeText={locMem(text => {
             state.txt = text;
             props?.onChangeText?.(text);

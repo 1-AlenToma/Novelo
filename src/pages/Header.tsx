@@ -37,7 +37,7 @@ export default ({
   ifTrue?: any;
 }) => {
   const { locMem } = useFunc();
-  context.hook(
+  context.useHook(
     "KeyboardState",
     "isFullScreen",
     "parser.all",

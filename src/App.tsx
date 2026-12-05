@@ -48,7 +48,8 @@ let colors = NestedStyleSheet.create({
     "invert> *": "bac-transparent",
     "invert Text, invert > Icon": "invertco",
     "_toast * TouchableOpacity Icon": "bac-transparent fos-15 co-red !important",
-    "collabseItem > TouchableOpacity": "invert"
+    "collabseItem > TouchableOpacity": "invert he-40 !important",
+    "collabseItem > TouchableOpacity > AnimatedView": "wi-40 !important",
 })
 
 const lightTheme = NestedStyleSheet.create({
@@ -85,7 +86,7 @@ const testning = false;
 const App = () => {
     const fontLoader = useFonts();
     httpServer.useServer();
-    context.hook("selectedThemeIndex", "isFullScreen", "updater");
+    context.useHook("selectedThemeIndex", "isFullScreen", "updater");
 
     context.useEffect(
         () => {

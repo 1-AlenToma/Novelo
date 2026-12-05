@@ -29,7 +29,7 @@ const CurrentItem = ({
     visible: false
   }).build();
   const timer = useTimer(100);
-  context.hook("appSettings.currentNovel");
+  context.useHook("appSettings.currentNovel");
   const { locMem } = useFunc();
 
 
@@ -186,7 +186,7 @@ const CurrentItem = ({
 export default ({ ...props }: any) => {
   const [_, options, navop] = useNavigation(props);
   const { locMem, locMemo } = useFunc();
-  context.hook("size", "parser.current");
+  context.useHook("size", "parser.current");
   context.nav.option = options;
 
   let groups = context.parser.current.settings.group;

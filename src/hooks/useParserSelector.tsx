@@ -23,12 +23,16 @@ export const useParserSelector = (onDone: () => void) => {
                     state.clear();
                 else state.visible = true;
             }} checked={state.hasSelection()} />
-            <Modal isVisible={state.visible} addCloser={true} css={"he-60%"} onHide={() => {
-                state.visible = false;
-                onDone();
-            }}>
-                <View css="mat-15 fl-1 invert">
-                    <Text css="header fow-bold">Select Parsers</Text>
+            <Modal
+                isVisible={state.visible}
+                addCloser={true}
+                css={"he-60%"}
+                header={<Text css="header fow-bold invertCo" >Select Parsers</Text>}
+                onHide={() => {
+                    state.visible = false;
+                    onDone();
+                }}>
+                <View css="fl-1 invert">
                     <ScrollView>
                         <CheckBoxList selectionType="CheckBox" css="invert" onChange={(items) => items.forEach(x => state.selectedParser[x.checkBoxIndex].selected = x.checked)}>
                             {

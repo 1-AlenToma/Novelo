@@ -42,7 +42,7 @@ export default ({
   value,
   onComplete
 }: any) => {
-  const {locMem} = useFunc();
+  const { locMem } = useFunc();
   const visible = PrimitiveObject(false);
   return (
     <TouchableOpacity
@@ -50,7 +50,7 @@ export default ({
       css={`juc:center ali:center bor:5 flex invert ${css}`}
       style={locMem({
         backgroundColor: value
-      })}>
+      }, value)}>
       <Modal
         css="he-80%"
         isVisible={visible.value}
@@ -58,7 +58,7 @@ export default ({
         onHide={locMem(() => visible.value = false)}>
         <GestureHandlerRootView style={locMem({ flex: 1 })}>
           <ScrollView>
-            <View css="flex ali:center mat:20 invert bow-5 bac-gray bor-10 pa-5">
+            <View css="flex ali:center invert bow-5 bac-gray bor-10 pa-5">
               <View
                 css="juc:center ali:center bor:5 wi:90% mab:10 pa:10 invert"
                 style={locMem({

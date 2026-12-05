@@ -26,7 +26,7 @@ const ItemRender = React.memo(({
     showChapter: false
   }).ignore("novel").build();
 
-  context.hook("novelFavoritInfo");
+  context.useHook("novelFavoritInfo");
   const [books, dataIsLoading] = context.db.Books.useQuery(() => context.db.Books.query.load("chapterSettings").where.column(x => x.url).equalTo(url).toList(),
     (items, op) => (items.find(x => x.url == url && x.favorit) != undefined));
   const item = books?.[0] ?? { url } as Book;
@@ -240,7 +240,7 @@ const ItemRender = React.memo(({
 });
 
 export default ({ ...props }: any) => {
-  const { locMem, memKey } = useFunc();
+  const { locMem, memKey, locMemo } = useFunc();
   const state = buildState(() =>
   ({
     text: "",
@@ -248,7 +248,7 @@ export default ({ ...props }: any) => {
     infoNovel: {},
     data: [] as CollabsData<Book>[],
   })).ignore("data").build();
-  context.hook("size");
+  context.useHook("size");
   const [books, dataIsLoading, reload] = context
     .db.useQuery(
       "Books",
@@ -308,8 +308,9 @@ export default ({ ...props }: any) => {
             <ScrollView>
               {locMem(state.data.map((x, indx) => (
                 <Collabse css={"collabseItem"}
-                  style={memKey("CollabseStyle" + indx, { maxHeight: 50 + Math.max(Math.min(screenHeight, x.data.length * 60), 60), padding: 0, marginBottom: 10 }, screenHeight, x.data.length)}
-                  icon={memKey("CollabseIcon", <Icon type="AntDesign" name='book' size={20} />)} text={x.title}
+                  style={memKey("CollabseStyle" + indx, { maxHeight: 55 + Math.max(Math.min(screenHeight, x.data.length * 60), 60), padding: 0, marginBottom: 10 }, screenHeight, x.data.length)}
+                  icon={locMemo(() => <Icon type="AntDesign" name='book' size={20} />)}
+                  text={x.title}
                   key={x.title + indx}
                   defaultActive={x.active}
                   lazyLoading={true}
@@ -317,18 +318,16 @@ export default ({ ...props }: any) => {
                     x.active = c;
                     x.lazyLoading = false;
                   }, x)}>
-                  {
-                    <ItemList
-                      nested={true}
-                      style={locMem({ paddingTop: 5, paddingBottom: 5, height: "90%" })}
-                      items={x.data}
-                      container={locMem(({ item }: any) => (
-                        <ItemRender hideParserDetail={true} url={item.url} />
-                      ))}
-                      itemCss="clearwidth ali:center juc:center mab:5 overflow bor:5 he-60"
-                      vMode={true}
-                    />
-                  }
+                  <ItemList
+                    nested={true}
+                    style={locMem({ paddingTop: 2, paddingBottom: 5, height:"90%" })}
+                    items={x.data}
+                    container={locMem(({ item }: any) => (
+                      <ItemRender hideParserDetail={true} url={item.url} />
+                    ))}
+                    itemCss="clearwidth ali:center juc:center mab:5 overflow bor:5 he-60"
+                    vMode={true}
+                  />
                 </Collabse>
 
               )), state.data)}</ScrollView>) : (

@@ -57,7 +57,7 @@ const Clock = React.memo(({ secondEnabled, color }: any) => {
 })
 
 const Scroller = React.memo(() => {
-  context.hook(
+  context.useHook(
     "player.scrollProcent",
     "player.showPlayer"
   );
@@ -126,7 +126,7 @@ export default React.memo(({
 
   const { locMem } = useFunc();
 
-  context.hook("appSettings.backgroundColor", "appSettings.fontName");
+  context.useHook("appSettings.backgroundColor", "appSettings.fontName");
 
   const postMessage = locMem(async (
     type: string,

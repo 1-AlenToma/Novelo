@@ -9,7 +9,7 @@ import { PrimitiveObject } from "react-smart-state";
 import { useKeepAwake } from "expo-keep-awake";
 
 const EmulateTTsLoadingProgress = () => {
-  context.hook("tts.loading");
+  context.useHook("tts.loading");
 
   const targetChars = context.appSettings.ttsTargetChars ?? 300;
   // Optional: if you have the remaining text length available, cap to it
@@ -66,7 +66,7 @@ export default ({ isMenu }: { isMenu?: boolean }) => {
   const loader = useLoader();
   useKeepAwake();
   const { locMem } = useFunc();
-  context.hook(
+  context.useHook(
     "player.showController",
     "appSettings.backgroundColor",
     "player.showPlayer",
@@ -136,6 +136,7 @@ export default ({ isMenu }: { isMenu?: boolean }) => {
         <View
           css="clearheight flex invert">
           <Slider
+            disableValuePreview={true}
             value={context.player.currentChapterSettings.audioProgress}
             onValueChange={locMem((value: number) => {
               audioProgressTimer(async () => {

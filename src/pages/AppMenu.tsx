@@ -13,7 +13,7 @@ const Tab = createMaterialTopTabNavigator();
 
 
 export default ({ ...props }) => {
-  context.hook("selectedThemeIndex");
+  context.useHook("selectedThemeIndex");
 
   const themeBackground = context.selectedThemeIndex == 1 ? "#000" : "#ffffff";
   const activeColor = context.selectedThemeIndex !== 1 ? "#000" : "#ffffff";

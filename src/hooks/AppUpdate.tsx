@@ -53,7 +53,6 @@ export default () => {
             <Text>
                 Check for app update
             </Text>
-
         </TouchableOpacity>
 
     )
