@@ -91,6 +91,158 @@ class HttpServer {
                     };
                 }
 
+                if (path === this.getRoute("/api/parserGroup") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.group(paramsJson.value, paramsJson.page);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(data),
+                    };
+                }
+
+
+                if (path === this.getRoute("/api/search") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.search(paramsJson.option);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(data),
+                    };
+                }
+
+                if (path === this.getRoute("/api/chapter") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.chapter(paramsJson.url);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify({ data: data }),
+                    };
+                }
+
+                if (path === this.getRoute("/api/detail") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.detail(paramsJson.url);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(data),
+                    };
+                }
+
+                if (path === this.getRoute("/api/novelInfo") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.novelInfo(paramsJson.item);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(data),
+                    };
+                }
+
+
+                if (path === this.getRoute("/api/getByAuthor") && method === "POST") {
+                    let parser = context.parser.find(paramsJson.name);
+                    let data = await parser.getByAuthor(paramsJson.url);
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(data),
+                    };
+                }
+
+                if (path === this.getRoute("/api/ping") && method === "GET") {
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "text/html; charset=UTF-8"
+                        },
+                        body: "IsOnline",
+                    };
+                }
+
+                if (path === this.getRoute("/api/parsers") && method === "GET") {
+                    const prs = context.parser.all.map(x => ({
+                        name: x.name,
+                        type: x.type,
+                        url: x.url
+                    }))
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(prs),
+                    };
+                }
+
+
+
+                if (path === this.getRoute("/api/appSettings") && method === "GET") {
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(context.appSettings),
+                    };
+                }
+
+                if (path === this.getRoute("/api/saveAppSettings") && method === "POST") {
+                    await context.batch(async () => {
+                        for (let k in paramsJson) {
+                            if (k in context.appSettings)
+                                context.appSettings[k] = paramsJson[k];
+                        }
+                        await context.appSettings.saveChanges();
+                    })
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "text/css; charset=UTF-8"
+                        },
+                        body: "ok",
+                    };
+                }
+
+                if (path.startsWith(this.getRoute("/api/parserSettings/")) && method === "GET") {
+                    let { name } = this.queryString(path, this.getRoute("/api/parserSettings/{name}"));
+                    let settings = await context.parser.find(name).load()
+                    return {
+                        statusCode: 200,
+                        headers: {
+                            "Access-Control-Allow-Origin": "*",
+                            "Content-Type": "application/json; charset=UTF-8"
+                        },
+                        body: JSON.stringify(settings),
+                    };
+                }
+
+
                 if (path === this.getRoute("/novelCss") && method === "GET") {
                     return {
                         statusCode: 200,
