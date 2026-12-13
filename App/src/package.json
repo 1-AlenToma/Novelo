@@ -5,7 +5,7 @@
   "scripts": {
     "link": "npm link file:../../react-native-short-style/styled file:../../react-native-short-style/react-native-short-style-devtools --legacy-peer-deps",
     "parse": "node parsers/tsc/nodeParser.mjs",
-    "zip": "npm run parse && npx bestzip ../parsers2.zip temp/parsers",
+    "zip": "npm run parse && npx bestzip ../../parsers2.zip temp/parsers",
     "androidFiles": "node parsers/tsc/writeAndroidFiles.mjs",
     "update": "eas update --message [dbclick fix]",
     "clean": "cd android && (if exist app\\.cxx rmdir /s /q app\\.cxx) && gradlew --stop && gradlew clean",

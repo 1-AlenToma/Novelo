@@ -1,0 +1,380 @@
+.App {
+  text-align: center;
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+@font-face {
+  font-family: "theanodidot";
+  src: url(./book_fonts/TheanoDidot.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "texgyrebonum";
+  src: url(./book_fonts/TexgyrebonumRegular.otf) format('opentype');
+}
+
+
+@font-face {
+  font-family: "sourcesanspro";
+  src: url(./book_fonts/SourceSansPro.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "queenspark";
+  src: url(./book_fonts/QueensPark.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "cardiffitalic";
+  src: url(./book_fonts/CardiffItalic.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "droidserif";
+  src: url(./book_fonts/DroidSerif.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "freeserif";
+  font-style: normal;
+  src: url(./book_fonts/FreeSerif.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "junicodebold";
+  src: url(./book_fonts/JunicodeBold.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "librebaskerville";
+  src: url(./book_fonts/LibreBaskerville.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "linuxlibertine";
+  src: url(./book_fonts/LinuxLibertine.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "listfcei";
+  src: url(./book_fonts/LISTFCEI.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "newathenaunicode";
+  src: url(./book_fonts/Newathenaunicode.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "openbaskerville";
+  src: url(./book_fonts/OpenBaskerville.otf) format('opentype');
+}
+
+@font-face {
+  font-family: "oxford";
+  src: url(./book_fonts/Oxford.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: "portlandldo";
+  src: url(./book_fonts/PortlandLdo.ttf) format('truetype');
+}
+
+.junicodebold {
+  font-family: "junicodebold" !important;
+}
+
+.librebaskerville {
+  font-family: "librebaskerville" !important;
+}
+
+.linuxlibertine {
+  font-family: "linuxlibertine" !important;
+}
+
+.listfcei {
+  font-family: "listfcei" !important;
+}
+
+.newathenaunicode {
+  font-family: "newathenaunicode" !important;
+}
+
+.openbaskerville {
+  font-family: "openbaskerville" !important;
+}
+
+.oxford {
+  font-family: "oxford" !important;
+}
+
+.portlandldo {
+  font-family: "portlandldo" !important;
+}
+
+.theanodidot {
+  font-family: "book_fonts" !important;
+}
+
+
+.texgyrebonum {
+  font-family: 'texgyrebonum' !important;
+}
+
+.sourcesanspro {
+  font-family: "sourcesanspro" !important;
+}
+
+.queenspark {
+  font-family: "queenspark" !important;
+}
+
+.cardiffitalic {
+  font-family: "cardiffitalic" !important;
+}
+
+.droidserif {
+  font-family: "droidserif" !important;
+}
+
+
+.freeserif {
+  font-family: "freeserif" !important;
+}
+
+
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+
+.App-link {
+  color: #61dafb;
+}
+
+
+.center {
+  display: inline-block;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.link {
+  text-decoration: underline;
+  font-size: 100%;
+}
+
+.disabled {
+  background-color: #869fc8 !important;
+  color: #5a5a5a !important;
+  opacity: 0.9;
+}
+
+a.btn:not([href]), a.btn:not([href]):hover {
+  cursor: inherit;
+  text-decoration: none;
+  opacity: 1 !important;
+}
+
+
+.btn {
+  display: inline-block;
+  /* background: #b2b2d4; */
+  color: #f1f3f5;
+  font-size: 10px;
+  letter-spacing: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  box-sizing: content-box;
+  margin: var(--gap) 0 0 var(--gap);
+  padding: 3px;
+  border-radius: 3px;
+  line-height: 1;
+  /* background-color: #dee3ef; */
+  background-color: #477ace;
+  cursor: pointer;
+  margin-right: 0px;
+  margin-left: 5px;
+  max-height: 41px;
+  padding: 5px;
+  min-width: fit-content;
+  border-color: transparent;
+}
+
+.btn:not(.disabled):hover {
+  opacity: 0.8;
+}
+
+.bottom {
+  position: absolute;
+  bottom: 0;
+}
+
+.title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+  text-shadow: 1px 1px #f81212;
+}
+
+.undertitle {
+  font-size: 18px;
+  color: #e8e8e8;
+  text-shadow: 0px 1px #cacaca;
+  margin: 0;
+  margin-bottom: 5px;
+}
+
+h2.title {
+  font-size: 20px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #1f2129;
+  padding-bottom: 8px;
+  display: inline-block;
+  border-color: #e1e3e5;
+  color: #1f2129;
+  text-shadow: none;
+  display: block;
+  padding-left: 5px;
+}
+
+.contentTitle {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: row;
+  line-height: normal;
+  padding-left: 8px;
+  color: gray;
+}
+
+.content:not(.chapterContent .content) {
+  font-family: "Nunito Sans", sans-serif;
+  font-size: .875rem;
+  word-break: break-word;
+  color: #2a2e2e;
+  padding-left: 10px;
+  line-height: normal;
+  max-width: 92%;
+}
+
+.contentTitle::after {
+  content: "";
+  margin: auto;
+  flex: 1 1;
+  border-bottom: 1px solid;
+  border-color: #eee;
+  margin-left: 10px;
+}
+
+.react-tabs__tab-list {
+  border-bottom: 1px solid #eee;
+}
+
+.flex {
+  display: flex;
+}
+
+.flexCenter{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+}
+
+.grid-column-2{
+  display: grid;
+  grid-template-columns: 77% 22%;
+  padding-left: 10px;
+  align-items: center;
+}
+
+select {
+  height: 25px;
+  border: 1px solid gray;
+}
+
+.MuiOutlinedInput-root {
+  background: white;
+  height: 31px;
+
+}
+
+.textLabel {
+  border: 1px solid gray;
+  border-radius: 2px;
+  width: 100%;
+  min-height: 20px;
+  display: block;
+  padding: 5px;
+}
+
+.note {
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  color: red;
+  padding-left: 10px;
+}
+
+.form {
+  display: inline-block;
+  width: 95%;
+}
+
+.form input[type=text] {
+  padding: 5px;
+  width: 100%;
+  border: 1px solid gray;
+  border-radius: 2px;
+  min-height: 22px;
+}
+
+.form .color{
+  width: 27px;
+  height: 27px;
+  display: inline-block;
+  margin-left: 2px;
+  border: 1px solid gray;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.form .undertitle {
+  font-size: 15px;
+  color: black;
+  margin-top: 11px;
+  margin-bottom: 0;
+}

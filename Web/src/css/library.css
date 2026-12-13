@@ -1,0 +1,73 @@
+.library {
+    max-width: 985px;
+    margin: auto;
+    min-height: 90vh;
+    margin-top: 10px;
+    box-shadow: 2px 1px 12px 0px #00000082;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.library .undertitle {
+    color: black;
+    padding-left: 10px;
+}
+
+.library .products {
+    display: block;
+    width: 100%;
+}
+
+.library .products a {
+    text-decoration: none;
+}
+
+.library .products .product {
+    clear: both;
+    margin-top: 26px;
+    overflow: hidden;
+    padding-left: 10px;
+    text-decoration: none;
+    border-bottom: 1px solid gray;
+    padding-bottom: 10px;
+    position: relative;
+}
+
+.library .products .product>a {
+    display: grid;
+    grid-template-columns: 200px auto;
+
+}
+
+.library .products .product img {
+    width: 195px;
+    border-radius: 2px;
+}
+
+.library .products .product>a>div>div {
+    display: flex;
+}
+
+.library .products .product .bottom {
+    right: 10px;
+    bottom: 10px;
+}
+
+.library .products .product>a>div>div {
+    position: relative;
+}
+
+.library .products .product>a p {
+    padding: 0;
+    text-shadow: none;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.library .products .product .title {
+    text-decoration: none;
+    color: black;
+    padding: 0;
+    margin: 0;
+    margin-bottom: 13px;
+}

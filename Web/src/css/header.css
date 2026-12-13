@@ -1,0 +1,282 @@
+.header {
+    width: 100%;
+    height: 40px;
+    align-items: center;
+    display: flex;
+    background-color: #14425d;
+    background-position-x: -50px;
+    background-repeat: no-repeat;
+    margin-bottom: 0;
+}
+
+.header a, .header .link {
+    text-indent: 0;
+    margin: 5px 15px 0 0;
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+    vertical-align: middle;
+    padding: 5px;
+}
+
+
+.logo {
+    width: 30px;
+    height: 30px;
+    margin-right: 5px;
+    margin-left: 5px;
+    background: aliceblue;
+    border-radius: 5px;
+}
+
+.header-logo {
+    width: auto;
+    height: auto;
+    text-indent: 0;
+    margin: 5px 15px 0 0;
+    color: #fff;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+
+.header-logo a {
+    display: flex;
+}
+
+.header-logo p {
+    position: relative;
+    top: -3px;
+}
+
+.header>div:not(.header-logo) {
+    min-width: 50px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.header .search {
+    position: absolute !important;
+    right: 14px;
+}
+
+.search {
+    height: auto !important;
+    max-width: 100%;
+    position: relative;
+
+}
+
+.search>div {
+    display: flex;
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    /*max-width: fit-content*/
+    ;
+}
+
+.search>div>svg, .search>div>input {
+    padding: 5px 10px;
+    border-right: 0;
+    border-radius: 0;
+    border: none;
+}
+
+.search>div>input {
+    width: 100%;
+}
+
+input[type="search"] {
+    -webkit-appearance: none;
+}
+
+li {
+    list-style: none !important;
+    position: relative;
+}
+
+.header ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+}
+
+.header li {
+    line-height: 20px;
+    float: left;
+}
+
+.header li a, .header .link {
+    text-align: left !important;
+    width: 94%;
+    min-width: 43px;
+    font-weight: bolder;
+    font-size: 15px;
+
+}
+
+.header .active> .tgItem .link,.tgItem label.link {
+    display: flex;
+    align-items: start;
+    justify-content: space-evenly;
+    border-radius: 2px;
+}
+
+.header .active>.tgItem .link:hover,.tgItem.selected label.link  {
+    background: #818b9e;
+}
+
+.header li ul li:hover {
+    background-color: #18384c;
+}
+
+.header li ul {
+    display: none;
+    z-index: -99999;
+    position: absolute;
+    margin-left: 0px;
+    background: #2f566d;
+    padding: 5px;
+    width: max-content;
+    overflow: auto;
+    z-index: 999999999999999999999999999;
+    opacity: 0;
+    grid-template-columns: auto auto auto;
+    overflow: hidden;
+    border-top: 0.5px solid #4b4b4b;
+    margin-top: 9px;
+    min-width: 200px;
+}
+
+@-webkit-keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.header li ul ul {
+    left: 100%;
+    z-index: 99999;
+}
+
+.header input[type="checkbox"] {
+    display: none;
+}
+
+
+.header ul ul li {
+    float: none;
+    padding: 2px 0px 5px 2px;
+    display: flex;
+    justify-content: center;
+}
+
+.header>label {
+    display: none;
+    position: absolute;
+    right: 10px;
+}
+
+
+.header .toggler ul {
+    display: grid !important;
+    opacity: 1 !important;
+}
+
+
+@media only screen and (max-width: 1160px) {
+    .header>div:not(.header-logo) {
+        display: none;
+    }
+
+    .header .active>.tgItem .link{
+        justify-content: start;
+    }
+
+    .header .active {
+        opacity: 0;
+    }
+
+    .header .toggler ul {
+        display: inline-block !important;
+        opacity: 1 !important;
+    }
+
+
+    .header>input:checked~.active {
+        display: block !important;
+        background: #14425d;
+        z-index: 999999999999999999999999999;
+        position: absolute;
+        right: 10px;
+        top: 40px;
+        max-width: 200px;
+        max-width: 100%;
+        max-height: 100vh;
+        padding: 5px;
+        transition: width 2s;
+        max-height: 80vh;
+        overflow: hidden;
+        overflow-y: auto;
+        -webkit-animation: fadeIn 1s;
+        animation: fadeIn 1s;
+        opacity: 1;
+
+    }
+
+    .header>input, .header li>input {
+        display: none;
+        margin-right: 100px;
+    }
+
+    .header>label, .header li label {
+        display: inline-block;
+    }
+
+    .header li>input:checked~ul {
+        opacity: 1;
+        display: block;
+        -webkit-animation: fadeIn 1s;
+        animation: fadeIn 1s;
+        position: relative;
+        max-width: 200px;
+        max-height: 100% !important;
+    }
+
+    .header ul ul li {
+        padding: 5px 5px;
+        display: block;
+        width: 93%;
+    }
+
+    .header>div>div {
+        clear: both;
+        margin: auto;
+    }
+
+    .header .search {
+        position: relative;
+        right: 0px;
+        display: contents;
+    }
+
+    .header>svg {
+        display: inline-block;
+    }
+}

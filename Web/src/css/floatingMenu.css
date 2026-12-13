@@ -1,0 +1,47 @@
+.floatingMenu {
+    border: 1px solid gray;
+    position: fixed;
+    display: none;
+    background-color: #241d1a;
+    z-index: 99;
+    overflow: hidden;
+    overflow-y: auto;
+    max-height: 200px;
+    padding: 5px;
+    opacity: 0;
+    min-width: 308px;
+}
+
+
+.active{
+    -webkit-animation: floatingMenufadeIn 1s;
+    animation: floatingMenufadeIn 1s;
+    opacity: 1 !important;
+}
+
+@-webkit-keyframes floatingMenufadeIn {
+    from { opacity: 0; }
+      to { opacity: 1; }
+}
+@keyframes floatingMenufadeIn {
+    from { opacity: 0; }
+      to { opacity: 1; }
+}
+
+.floatingMenu>a {
+    clear: both !important;
+    width: 100% !important;
+    display: block;
+    text-align: left;
+    padding: 5px !important;
+} 
+
+.floatingMenu a{
+    padding:0;
+}
+
+.floatingMenu > .selected {
+    background-color: #0038ca52;
+    cursor:pointer;
+
+}
