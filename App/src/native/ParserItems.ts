@@ -2,7 +2,7 @@ import { public_m } from "../Methods";
 import HttpHandler from "./HttpHandler";
 import { GenericType, ISize, NovelFile, OmitType } from "../Types"
 
-class ChapterInfo extends GenericType {
+class ChapterInfo extends GenericType { 
   name: string = "";
   url: string = "";
   parserName: string = "";
