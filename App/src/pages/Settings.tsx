@@ -6,6 +6,7 @@ import {
 } from "../components/";
 import { View, Text, Icon, AlertDialog, Modal, TouchableOpacity, CheckBox, FormItem, ScrollView } from "react-native-short-style/mems";
 import { useLocationSelection, AppUpdate } from "../hooks";
+import { Linking } from "react-native";
 
 
 export default (props: any) => {
@@ -126,6 +127,32 @@ export default (props: any) => {
               />
               <Text css="desc co-red fow-bold">Version:{context.versionName}</Text>
             </View>
+            <TouchableOpacity
+              css="invert settingButton"
+              onPress={() => Linking.openURL("https://1-alentoma.github.io/Novelo").catch((err) =>
+                console.error("Failed to open Privacy Policy:", err)
+              )}>
+              <Icon
+                type="Ionicons"
+                name="globe-outline"
+                css="invertco"
+              />
+              <Text>Official Website</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              css="invert settingButton"
+              onPress={() =>
+                Linking.openURL("https://1-alentoma.github.io/Novelo/PRIVACY_POLICY.html").catch((err) =>
+                  console.error("Failed to open Privacy Policy:", err)
+                )
+              }>
+              <Icon
+                type="Ionicons"
+                name="shield-checkmark-outline"
+                css="invertco"
+              />
+              <Text>Privacy Policy</Text>
+            </TouchableOpacity>
             {dataLocation.elem}
             <AppUpdate />
             <AppServer />
