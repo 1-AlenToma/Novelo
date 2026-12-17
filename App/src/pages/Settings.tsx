@@ -220,7 +220,6 @@ export default (props: any) => {
                 }}
                 onSelect={theme => {
                   context.appSettings.selectedTheme = theme.value;
-
                   context.selectedThemeIndex = theme.value;
                   context.appSettings.saveChanges();
                   return false;

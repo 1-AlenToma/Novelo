@@ -2,7 +2,7 @@ import dbContext from "./db/dbContext";
 import AppSettings from "./db/AppSettings";
 import DownloadManager from "./native/DownloadManager";
 import Html from "./native/Html";
-import {ImageTempCacher} from "./native/TempCacher";
+import { ImageTempCacher } from "./native/TempCacher";
 import Notification from "./native/Notification";
 import {
     Value,
@@ -32,6 +32,7 @@ import { TTSManager } from "./native/TTSManager";
 import { AppState, AppStateStatus } from "react-native"
 import httpServer from "./native/HttpServer";
 import { AlertDialog } from "react-native-short-style";
+import { GoogleDrive } from "./native";
 
 
 LogBox.ignoreLogs([
@@ -75,31 +76,6 @@ const data: IGlobalState = StateBuilder<GlobalType>(
         },
         tts: new TTSManager(),
         bgService: BGService,
-        appLocalSettings: {
-            data: {} as any,
-            get: async () => {
-                return JSON.parse((await privateData.read("AppLocalSettings")) ?? "{}")
-            },
-            set: async (item) => {
-                data.appLocalSettings.data = item;
-                await privateData.write("AppLocalSettings", JSON.stringify(item))
-            },
-            test: async (ip: string) => {
-                try {
-                    ip = ip ?? "";
-                    console.log("testing server", ip.join("ping"))
-                    const rep = await methods.fetchWithTimeout(ip.join("ping"), {}, 3000);
-                    if (!rep.ok)
-                        return false;
-                    let txt = await rep.text();
-                    return txt == "true";
-                } catch (e) {
-                    console.error(e);
-                    return false;
-                }
-
-            }
-        },
         dbBatch: async (fn) => {
             await context.batch(async () => {
                 context.db.disableHooks().disableWatchers();
@@ -108,6 +84,7 @@ const data: IGlobalState = StateBuilder<GlobalType>(
                 await context.db.enableWatchers();
             })
         },
+        googleDrive: new GoogleDrive(),
         versionName: version,
         version: parseInt(version.replace(/\./g, "")),
         notification,
@@ -264,11 +241,6 @@ const data: IGlobalState = StateBuilder<GlobalType>(
                 //  await setupTTS();
                 //  await sayHello();
                 await context.batch(async () => {
-                    data.appLocalSettings.data = JSON.parse((await privateData.read("AppLocalSettings")) ?? "{}");
-                    if (data.appLocalSettings.data.serverIp && !data.appLocalSettings.data.serverIp.empty() && await data.appLocalSettings.test(data.appLocalSettings.data.serverIp))
-                        data.db = globalDb = new dbContext(data.appLocalSettings.data);
-                    else if (data.appLocalSettings.data.serverIp && !data.appLocalSettings.data.serverIp.empty()) alert(`Could not connect to Novelo server, Check your internet settings or make sure that Novelo server is reachable. Will be using local db instead`);
-
                     // await globalDb.dropTables();
                     let currentParserString: string = "";
                     const loadParsers = async () => {
@@ -276,7 +248,6 @@ const data: IGlobalState = StateBuilder<GlobalType>(
                             const defaultParser = ParserWrapper.getAllParsers(data.parser.default) as ParserWrapper;
                             if (debugMode) {
                                 data.parser.all = ParserWrapper.getAllParsers() as ParserWrapper[];
-
                                 return;
                             }
 
@@ -428,6 +399,6 @@ const data: IGlobalState = StateBuilder<GlobalType>(
         "appSettings.currentNovel",
         "appSettings.parsers",
         "novelFavoritInfo",
-        "bgService"
+        "bgService",
     ).timeout(10).globalBuild();
 export default data;

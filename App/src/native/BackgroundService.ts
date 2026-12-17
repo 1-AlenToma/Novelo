@@ -30,6 +30,19 @@ const veryIntensiveTask =
       }
     }));
 
+    // dbSyncCheck
+    tasks.push(new EventEmitter(30, async () => {
+      try {
+        if (context.appSettings.lastDataBaseCheck == undefined || days_between(context.appSettings.lastDataBaseCheck) > 1) {
+          if (context.googleDrive.isSignedIn()) {
+            await context.db.uploadDbToServer();
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }));
+
     // TempImages
     tasks.push(
       new EventEmitter<string>(50, async function () {

@@ -3,6 +3,7 @@ import {
   openDatabaseAsync,
   SQLiteDatabase
 } from "expo-sqlite";
+import RNFS from "react-native-fs-turbo";
 import {
   Book,
   Chapter,
@@ -10,48 +11,94 @@ import {
   TableNames,
   AppSettings
 } from "./";
-import { AppLocalSettings, DownloadOptions } from "../Types";
+import { AppLocalSettings, DownloadOptions, DbcontextSettings, FilesPath, DBName } from "../Types";
 import {
   removeProps,
   joinKeys,
   sleep
 } from "../Methods";
 import { DetailInfo, ZipBook } from "../native";
-import { AlertDialog } from "react-native-short-style";
+import { AlertDialog, newId } from "react-native-short-style";
+import FileHandler from "../native/FileHandler";
+import { GoogleDrive } from "../native";
 let db: SQLiteDatabase;
 export default class DbContext extends Database<TableNames> {
-  databaseName: string = "Novelo";
-  appLocalSettings: AppLocalSettings;
+  databaseName: DBName = "Novelo.sqlite";
+  dbCacher = new FileHandler(FilesPath.dbCacher, "File");
+  serviceIsOnline?: boolean;
+  downloadinProgress?: boolean;
   readonly Books = this.DbSet<Book>(Book);
   readonly Chapters = this.DbSet<Chapter>(Chapter);
   readonly AppSettings = this.DbSet<AppSettings>(AppSettings);
 
-  async sendToServer(sql, args, operation) {
-    try {
+  async uploadDbToServer() {
+    const fileName = "Novelo_Backup.zip";
+    const tempZipFolder = RNFS.CachesDirectoryPath;
+    let zipPath = `${tempZipFolder}/${fileName}`;
 
-      let rep = await methods.fetchWithTimeout(this.appLocalSettings.serverIp.join("sql"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sql, args: JSON.stringify(args ?? []).encode(), operation })
-      }, 8000)
-      if (rep.ok) {
-        let txt = await rep.text();
-        if (txt && (txt.startsWith("{") || txt.startsWith("[")))
-          return JSON.parse(txt);
+    try {
+      // Uses your existing downloadDatabase method to create Novelo_Backup.zip
+      zipPath = await context.db.downloadDatabase(tempZipFolder, {
+        all: true,
+        appSettings: true,
+        epubs: true,
+        items: [],
+      }, fileName);
+      console.info("fullPath", zipPath)
+      const uploaded = await context.googleDrive.addBackupZip(zipPath);
+      if (uploaded) {
+        context.appSettings.lastDataBaseCheck = new Date();
+        await context.appSettings.saveChanges();
       }
-    } catch (e) {
-      AlertDialog.alert({ title: "Novelo Server", message: `Could not connect to Novelo server, Check your internet settings or make sure that Novelo server is reachable\nError Message:${e.toString()}` })
-      console.error(e);
+    } finally {
+      if (RNFS.exists(zipPath)) {
+        RNFS.unlink(zipPath);
+      }
     }
 
-    return undefined
   }
 
-  constructor(appLocalSettings?: AppLocalSettings) {
+  async downloadDbFromServer() {
+    try {
+      const downloadedZipPath = await context.googleDrive.getBackupZip();
+      if (downloadedZipPath) {
+        try {
+          // Feeds directly into your existing uploadData method!
+          await context.db.uploadData(downloadedZipPath);
+        } finally {
+          if (RNFS.exists(downloadedZipPath)) {
+            RNFS.unlink(downloadedZipPath);
+          }
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
+  constructor() {
+    const getDb = async function openAndMigrateNoveloDb() {
+      const sqliteDir = `${RNFS.DocumentDirectoryPath}/SQLite`;
+      const oldPath = `${sqliteDir}/Novelo`;
+      const newPath = `${sqliteDir}/Novelo.sqlite`;
+
+      // If old "Novelo" exists and "Novelo.sqlite" does not, rename all 3 WAL files
+      if (RNFS.exists(oldPath) && !RNFS.exists(newPath)) {
+        RNFS.moveFile(oldPath, newPath);
+
+        if (RNFS.exists(`${oldPath}-wal`)) {
+          RNFS.moveFile(`${oldPath}-wal`, `${newPath}-wal`);
+        }
+        if (RNFS.exists(`${oldPath}-shm`)) {
+          RNFS.moveFile(`${oldPath}-shm`, `${newPath}-shm`);
+        }
+      }
+
+      return await openDatabaseAsync("Novelo.sqlite");
+    }
     super(
       async () => {
-        db = db ?? await openDatabaseAsync(this.databaseName);
+        db = db ?? await getDb();
         let driver: DatabaseDrive = {
           close: async () => {
             console.warn("closing db");
@@ -60,25 +107,18 @@ export default class DbContext extends Database<TableNames> {
           },
           executeSql: async (sql, args, operation) => {
             console.info("Sql Operation", operation);
+            while (this.downloadinProgress)
+              await methods.sleep(100);
             switch (operation) {
               case "Bulk":
-                if (this.appLocalSettings)
-                  this.sendToServer(sql, args, operation);
-                else
-                  await db.execAsync(sql);
+                await db.execAsync(sql);
                 break;
               case "READ":
-                if (this.appLocalSettings)
-                  return await this.sendToServer(sql, args, operation);
-                else
-                  return await db.getAllAsync(sql, args);
+                return await db.getAllAsync(sql, args);
               case "WRITE":
-                if (this.appLocalSettings)
-                  return (await this.sendToServer(sql, args, operation))?.lastInsertRowId;
-                else {
-                  let item = await db.runAsync(sql, args);
-                  return item?.lastInsertRowId;
-                }
+                let item = await db.runAsync(sql, args);
+                return item?.lastInsertRowId;
+
             }
             return undefined;
           },
@@ -97,13 +137,13 @@ export default class DbContext extends Database<TableNames> {
       }
     );
 
-    this.appLocalSettings = appLocalSettings;
     this.addTables(Session)
   }
 
   downloadDatabase = async (
     folder: string,
-    options: DownloadOptions
+    options: DownloadOptions,
+    fileName?: string
   ) => {
     try {
       context.zip.beginNew();
@@ -118,10 +158,7 @@ export default class DbContext extends Database<TableNames> {
       }
 
       if (options.all) {
-        item.books = await this.Books.query.load("chapterSettings")
-          .where.column(x => x.favorit)
-          .equalTo(true)
-          .toList();
+        item.books = await this.Books.query.load("chapterSettings").where.column(x => x.favorit).equalTo(true).toList();
       } else if (options.items.length > 0) {
         item.books = await this.Books.query.load("chapterSettings")
           .where
@@ -168,16 +205,16 @@ export default class DbContext extends Database<TableNames> {
         "tableName"
       );
       context.zip.data({ content: await JSON.stringify(item), path: "Novelo_Backup.json" });
+      context.zip.name = fileName ?? (newId() + ".zip")
       await context.zip.zipFiles(folder, context.appSettings.filesDataLocation ?? context.files.DocumentDirectoryPath);
+      return context.zip._fullPath;
     } catch (e) {
       console.error("DownloadDatabase", e);
       return e.message;
     }
   };
 
-  uploadData = async (
-    uri: string
-  ) => {
+  uploadData = async (uri: string) => {
     let total = 0;
     let index = 0;
     const calc = async (finished?: boolean, filePath?: string) => {
@@ -246,7 +283,7 @@ export default class DbContext extends Database<TableNames> {
           book.tableName = "Books";
           await this.save(book);
           total += book.chapterSettings.length;
-          const bulk = await this.Books.bulkSave()
+          const bulk = await this.Books.bulkSave();
           for (let ch of book.chapterSettings) {
             ch.tableName = "Chapters";
             ch.parent_Id = book.id;

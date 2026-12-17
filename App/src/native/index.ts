@@ -11,6 +11,7 @@ export * from "./ParserItems";
 export * from "./EpubBuilder";
 export * from "./TTSManager";
 export * from "./TempCacher";
+export * from "./GoogleDrive";
 
 
 export {

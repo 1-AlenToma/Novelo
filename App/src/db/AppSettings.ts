@@ -44,6 +44,7 @@ class AppSettings extends DBInit {
     } = {};
     autoUpdateFavoritNovels?: boolean = false;
     ttsVoiceId: TTSNames = null;
+    lastDataBaseCheck?: Date;
     constructor() {
         super("AppSettings");
     }
@@ -77,6 +78,7 @@ class AppSettings extends DBInit {
             .column("firstChunkMode").nullable
             .column("ttsTargetChars").nullable.number
             .column("selectedParser")
+            .column("lastDataBaseCheck").nullable.dateTime
             .objectPrototype(AppSettings.prototype);
     }
 }

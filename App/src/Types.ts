@@ -8,7 +8,8 @@ import {
   Notification,
   Parser,
   Html,
-  ImageTempCacher
+  ImageTempCacher,
+  GoogleDrive
 } from "./native";
 import FileHandler from "./native/FileHandler"
 import { AppSettings, TableNames } from "./db";
@@ -178,7 +179,8 @@ export const FilesPath = {
   ImageTemp: "ImageTemp",
   Private: "Private",
   Tts: "TTS",
-  Temp: "Temp"
+  Temp: "Temp",
+  dbCacher: "offlinesQueries"
 }
 
 export type NovelFile = {
@@ -186,6 +188,8 @@ export type NovelFile = {
   type: string,
   content: string
 }
+
+export type DBName = "Novelo.sqlite";
 
 export const OmitType = <T, K extends keyof T>(Class: new () => T, ...keys: K[]): new () => Omit<T, typeof keys[number]> => Class;
 
@@ -262,6 +266,12 @@ export type AppLocalSettings = {
   serverIp: string;
 }
 
+export type DbcontextSettings = {
+  appLocalSettings?: AppLocalSettings,
+  onlyServer?: boolean,
+  onlyLocal?: boolean
+}
+
 export type onStreamProgress = (event: StreamProgressEvent) => void | Promise<void>;
 
 export const TTS_NAMES = ["af_heart", "af_alloy", "af_aoede", "af_bella", "af_jessica", "af_kore", "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily", "bm_daniel", "bm_fable", "bm_george", "bm_lewis"] as const;
@@ -295,7 +305,12 @@ export type TTSConfig = {
   }
 };
 
-
+export type GoogleDrivefileInfo = {
+  id: string;
+  modifiedTime: string;
+  name: string;
+  size: number;
+}
 
 
 
@@ -316,15 +331,10 @@ export type GlobalType =
     appState: {
       state: string;
       inBackground: boolean
-    }
+    },
+    googleDrive: GoogleDrive,
     tts: TTSManager;
     bgService: typeof BGService,
-    appLocalSettings: {
-      data: AppLocalSettings,
-      get: () => Promise<AppLocalSettings>,
-      set: (item: AppLocalSettings) => Promise<void>,
-      test: (ip: string) => Promise<boolean>;
-    }
     dbBatch: (fn: () => Promise<void>) => Promise<void>,
     version: number,
     versionName: string,

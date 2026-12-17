@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - Novelo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 2.5rem 2.25rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h1 {
+      margin-top: 0;
+      margin-bottom: 0.35rem;
+      font-size: 1.9rem;
+      color: #0f172a;
+    }
+    .updated {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 1.2rem;
+      margin-top: 1.85rem;
+      margin-bottom: 0.6rem;
+      color: #0f172a;
+    }
+    p {
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+    ul {
+      margin-top: 0.25rem;
+      margin-bottom: 1rem;
+      padding-left: 1.35rem;
+    }
+    li {
+      margin-bottom: 0.55rem;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    .contact-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 1.5rem 1.25rem;
+      }
+      h1 {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Privacy Policy for Novelo</h1>
+    <div class="updated"><strong>Last Updated:</strong> December 17, 2026</div>
+
+    <p>
+      Thank you for using <strong>Novelo</strong> ("we," "our," or "us"). This Privacy Policy explains how your
+      information is handled when you use the Novelo mobile application (the "App").
+    </p>
+
+    <h2>1. Overview &amp; Local-First Storage</h2>
+    <p>
+      Novelo is designed with privacy in mind. All of your library data—including books, chapters, reading progress,
+      downloaded files, and app settings—is stored <strong>locally on your device</strong> in a private SQLite database.
+      We do not operate central servers that collect, track, or sell your personal reading data.
+    </p>
+
+    <h2>2. Google Drive Backup (Optional)</h2>
+    <p>If you choose to connect your Google account for cloud backup and restore:</p>
+    <ul>
+      <li>
+        <strong>Scope of Access (<code>drive.appdata</code>):</strong> Novelo requests access strictly to its own
+        hidden <strong>Application Data folder</strong> (<code>appDataFolder</code>) in your Google Drive. Novelo
+        <strong>cannot</strong> view, access, modify, or delete any of your personal files, folders, photos, or
+        documents in your Google Drive.
+      </li>
+      <li>
+        <strong>What Is Stored:</strong> Only your backup archive (<code>Novelo_Backup.zip</code>), which contains your
+        library database, settings, cover images, and saved EPUB files, is uploaded to your own Google Drive account.
+      </li>
+      <li>
+        <strong>Your Control:</strong> You can disconnect your Google account from within Novelo at any time, or delete
+        the hidden backup data directly via your Google Drive settings (<em>Settings &rarr; Manage apps &rarr; Novelo
+        &rarr; Delete hidden app data</em>).
+      </li>
+      <li>
+        <strong>Google API Services User Data Policy:</strong> Novelo's use and transfer to any other app of information
+        received from Google APIs will adhere to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
+          Google API Services User Data Policy
+        </a>, including the Limited Use requirements.
+      </li>
+    </ul>
+
+    <h2>3. Self-Hosted Server Sync (Optional)</h2>
+    <p>
+      If you choose to configure a custom local or self-hosted server IP in the App settings, your backup data is
+      transmitted directly between your device and the server address you specify. We have no access to your
+      self-hosted server or the data stored on it.
+    </p>
+
+    <h2>4. Third-Party Services &amp; Content</h2>
+    <ul>
+      <li>
+        <strong>Book Sources &amp; Parsers:</strong> When you browse or download content using third-party sources or
+        parsers configured in the App, your device connects directly to those external websites. Those third-party
+        websites are governed by their own privacy policies.
+      </li>
+      <li>
+        <strong>No Analytics or Advertising SDKs:</strong> Novelo does not sell your personal information or share your
+        reading history with third-party advertisers.
+      </li>
+    </ul>
+
+    <h2>5. Data Security</h2>
+    <p>
+      Your local database and cloud backups remain under your control—on your device, inside your private Google Drive
+      <code>appDataFolder</code>, or on your own self-hosted server.
+    </p>
+
+    <h2>6. Children's Privacy</h2>
+    <p>
+      Novelo is not directed to children under the age of 13, and we do not knowingly collect personal information from
+      children.
+    </p>
+
+    <h2>7. Changes to This Privacy Policy</h2>
+    <p>
+      We may update this Privacy Policy from time to time. Any updates will be posted on this page with an updated
+      "Last Updated" date.
+    </p>
+
+    <h2>8. Contact Us</h2>
+    <p>If you have any questions about this Privacy Policy or your data, please contact us at:</p>
+    <div class="contact-box">
+      <strong>Email:</strong> <a href="mailto:alen.toma@gmail.com">alen.toma@gmail.com</a>
+    </div>
+  </main>
+</body>
+</html>
