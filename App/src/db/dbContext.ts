@@ -31,7 +31,7 @@ export default class DbContext extends Database<TableNames> {
   readonly Chapters = this.DbSet<Chapter>(Chapter);
   readonly AppSettings = this.DbSet<AppSettings>(AppSettings);
 
-  async uploadDbToServer() {
+  async uploadDbToServer(slintMode?: boolean) {
     const fileName = "Novelo_Backup.zip";
     const tempZipFolder = RNFS.CachesDirectoryPath;
     let zipPath = `${tempZipFolder}/${fileName}`;
@@ -43,7 +43,7 @@ export default class DbContext extends Database<TableNames> {
         appSettings: true,
         epubs: true,
         items: [],
-      }, fileName);
+      }, fileName, slintMode);
       console.info("fullPath", zipPath)
       const uploaded = await context.googleDrive.addBackupZip(zipPath);
       if (uploaded) {
@@ -143,7 +143,8 @@ export default class DbContext extends Database<TableNames> {
   downloadDatabase = async (
     folder: string,
     options: DownloadOptions,
-    fileName?: string
+    fileName?: string,
+    slintMode?: boolean
   ) => {
     try {
       context.zip.beginNew();
@@ -206,7 +207,7 @@ export default class DbContext extends Database<TableNames> {
       );
       context.zip.data({ content: await JSON.stringify(item), path: "Novelo_Backup.json" });
       context.zip.name = fileName ?? (newId() + ".zip")
-      await context.zip.zipFiles(folder, context.appSettings.filesDataLocation ?? context.files.DocumentDirectoryPath);
+      await context.zip.zipFiles(folder, context.appSettings.filesDataLocation ?? context.files.DocumentDirectoryPath, slintMode);
       return context.zip._fullPath;
     } catch (e) {
       console.error("DownloadDatabase", e);

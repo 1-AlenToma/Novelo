@@ -107,10 +107,11 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
         return this;
     }
 
-    async zipFiles(des: string, root: string) {
+    async zipFiles(des: string, root: string, silentMode?: boolean) {
         try {
-            console.warn("Zipping Files")
-            this.loading = true;
+            console.warn("Zipping Files");
+            if (!silentMode)
+                this.loading = true;
             this._des = des;
             let tPath = this.tempPath();
 
@@ -124,13 +125,15 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
                 let info = getFileInfo(file, file.has(root) ? root : file.split("/").skip(-1).join("/"));
                 console.info("copy", file, "to", tPath.path(info.filePath ?? ""))
                 await handler.copy(file, tPath.path(info.filePath ?? ""));
-                this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", filePath: file });
+                if (!silentMode)
+                    this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", filePath: file });
             }
 
             for (let data of this._data) {
                 index++;
                 await handler.write(data.path, data.content);
-                this.trigger("CopyProgress", { progress: (this._files.length + this._data.length).procent(index), color: "green", filePath: data.path });
+                if (!silentMode)
+                    this.trigger("CopyProgress", { progress: (this._files.length + this._data.length).procent(index), color: "green", filePath: data.path });
             }
             this._fullPath = this._des.path(this._name);
             await zip(handler.dir, this._fullPath);
@@ -138,7 +141,8 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
         } catch (e) {
             console.error("ZipFiles", e, "des", des, "root", root);
         } finally {
-            this.loading = false;
+            if (!silentMode)
+                this.loading = false;
         }
     }
 

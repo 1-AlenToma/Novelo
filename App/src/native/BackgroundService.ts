@@ -35,7 +35,7 @@ const veryIntensiveTask =
       try {
         if (context.appSettings.lastDataBaseCheck == undefined || days_between(context.appSettings.lastDataBaseCheck) > 1) {
           if (context.googleDrive.isSignedIn()) {
-            await context.db.uploadDbToServer();
+            await context.db.uploadDbToServer(true);
           }
         }
       } catch (e) {
