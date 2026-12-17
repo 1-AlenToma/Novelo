@@ -455,10 +455,10 @@ export default ({ ...props }: any) => {
                           parser.protected,
                           startIndex
                         );
-                      AlertDialog.alert({
-                        title: <Text css="fow-bold fos-18">Attention</Text>,
+                      context.alertDialog.alert({
+                        title: "Attention",
                         message: <>
-                          <Text css="co-red fos-15">{state.novel.name} will start downloading shortly.</Text>
+                          <Text css="co-red fos-14">{state.novel.name} will start downloading shortly.</Text>
                           <Text ifTrue={parser.protected} css="fow-bold fos-13">"{"\n\n" + parser.name}" contains protection and it's requires WebView to access its data.{"\n"}Because of this, the download will pause if the app is minimized or runs in the background. Please keep the app open until it finishes.</Text>
                         </>,
                       });

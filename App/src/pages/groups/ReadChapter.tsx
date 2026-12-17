@@ -1220,7 +1220,7 @@ export default (props: any) => {
 
   context.useEffect(() => {
     if (context.player?.networkError) {
-      AlertDialog
+      context.alertDialog
         .confirm(
           {
             css: "he-50%",

@@ -26,7 +26,7 @@ import { DimensionValue } from "react-native";
 import { ReturnState } from "react-smart-state";
 import { StreamProgressEvent } from "@pocketpalai/react-native-speech";
 import { TTSManager } from "./native/TTSManager";
-import { DropdownItem } from "react-native-short-style";
+import { AlertDialog, AlertViewAlertProps, AlertViewProps, DropdownItem, ToastProps } from "react-native-short-style";
 
 export interface PlaybackStartPreset {
   id: 'instant' | 'balanced' | 'smooth' | 'full';
@@ -353,11 +353,10 @@ export type GlobalType =
       favoritItem: any,
       sliderValue: number | undefined
     },
-    alertMessage: {
-      msg: any;
-      title: string;
-      confirm?: (answer: boolean) => any;
-      toast?: boolean
+    alertDialog: {
+      alert(props: AlertViewAlertProps | string): void;
+      toast(props: ToastProps | string): void;
+      confirm(props: AlertViewProps | string): Promise<boolean>;
     };
     novelFavoritInfo: any,
     player: Player,

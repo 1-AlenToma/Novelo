@@ -36,13 +36,13 @@ export default (props: any) => {
       ...state
     });
     loader.hide();
-    AlertDialog.alert({ message: "File downloaded to " + context.zip._fullPath, title: "Success" });
+    context.alertDialog.alert({ message: "File downloaded to " + context.zip._fullPath, title: "Success" });
     // context.notification.push("File Downloaded", context.zip._fullPath ?? "", { data: context.zip._fullPath, type: "File" })
 
   };
 
   const cleanData = () => {
-    AlertDialog
+    context.alertDialog
       .confirm({ message: "Are you sure?", title: "Please Confirm" })
       .then(async (answer: boolean) => {
         try {
@@ -81,7 +81,7 @@ export default (props: any) => {
     loader.show();
     let msg = await context.db.uploadData(uri.path);
     loader.hide();
-    if (msg) AlertDialog.alert({ message: msg });
+    if (msg) context.alertDialog.alert({ message: msg });
     else AlertDialog.toast({ message: "Data has been imported", type: "Success", title: "FileUpload" })
   };
 

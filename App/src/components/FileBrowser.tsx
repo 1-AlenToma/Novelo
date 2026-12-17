@@ -56,7 +56,7 @@ const FileBrowser = (
         if (state.selectedPath) {
             let msg = state.selectedPath.isDirectory ? "Are you sure, you want to remove this folder and its content?" :
                 "Are you sure, you want to remove this File?"
-            AlertDialog.confirm({ message: msg, title: "Attention" })
+            context.alertDialog.confirm({ message: msg, title: "Attention" })
                 .then(async confirm => {
                     if (confirm && state.handler && state.selectedPath) {
                         await state.handler.RNF.unlink(state.selectedPath.path);
@@ -82,7 +82,7 @@ const FileBrowser = (
         } catch {
             state.newFolderName = "";
             state.create = false;
-            AlertDialog.alert({ message: "Creating Folder in this dir is not allowed, please choose a folder", title: "Error" });
+            context.alertDialog.alert({ message: "Creating Folder in this dir is not allowed, please choose a folder", title: "Error" });
 
         }
     }
@@ -116,7 +116,7 @@ const FileBrowser = (
                         </TouchableOpacity>
                         <TouchableOpacity css="fileButton invert" ifTrue={() => selectionType == "Folder"} onPress={() => {
                             if (state.containerPath == root) {
-                                AlertDialog.alert({ message: "This Path cant be used, please choose/create a Folder", title: "Attention" });
+                                context.alertDialog.alert({ message: "This Path cant be used, please choose/create a Folder", title: "Attention" });
                                 return;
                             }
                             use(state.containerDirItem as any)
@@ -150,7 +150,7 @@ const FileBrowser = (
             <View css="fl:1 juc:center ali:center invert" ifTrue={() => !state.managedFiles}>
                 <TouchableOpacity css="fileButton he:50 bow:0" onPress={async () => {
                     if (!(state.managedFiles = await methods.handleStoragePermission())) {
-                        AlertDialog.alert({ message: "Please give permission to access your storage, this is importend to be able to handle file operations", title: "Attention" });
+                        context.alertDialog.alert({ message: "Please give permission to access your storage, this is importend to be able to handle file operations", title: "Attention" });
                         return;
                     }
                 }}>

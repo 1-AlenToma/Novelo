@@ -26,7 +26,7 @@ export default () => {
             return;
         }
 
-        AlertDialog.confirm({ message: "We will begin moving the data to the new location" }).then(async (confirm) => {
+        context.alertDialog.confirm({ message: "We will begin moving the data to the new location" }).then(async (confirm) => {
             try {
 
                 if (uri && confirm) {
@@ -65,7 +65,7 @@ export default () => {
 
             } catch (e: any) {
                 console.error(e);
-                AlertDialog.alert({ message: e.toString(), title: "Error" });
+                context.alertDialog.alert({ message: e.toString(), title: "Error" });
 
             } finally {
                 loader.hide();

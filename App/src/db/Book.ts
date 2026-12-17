@@ -12,7 +12,6 @@ class Book extends DBInit {
   parserName: "epub" | (string & {}) = "";
   inlineStyle: string = "";
   selectedChapterIndex: number = 0;
-  lastReadDate?: Date;
   favorit: boolean = false;
   imageBase64: string = "";
   textReplacements: {
@@ -42,7 +41,6 @@ class Book extends DBInit {
       .column("favorit").boolean
       .column("textReplacements").nullable.json
       .column("parserName")
-      .column("lastReadDate").nullable.dateTime
       .column("selectedChapterIndex").number
       .hasMany<Chapter>("chapterSettings", "Chapters", "parent_Id")
       .objectPrototype(Book.prototype);

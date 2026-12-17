@@ -483,7 +483,7 @@ export const createEpub = async (novel: DetailInfo, book: Book, path: string, on
     let writeFile = true;
     console.log("Saving ", path)
     if (await RNFS.exists(path)) {
-      writeFile = await AlertDialog.confirm({ message: "A file with the same name already exist, should I overwrite it", title: "Attention" });
+      writeFile = await context.alertDialog.confirm({ message: "A file with the same name already exist, should I overwrite it", title: "Attention" });
       if (writeFile) {
         await RNFS.unlink(path);
       }
@@ -524,7 +524,7 @@ export const createEpub = async (novel: DetailInfo, book: Book, path: string, on
         percent: 1,
         currentFile: `Genereting Epub`
       });
-      AlertDialog.alert({ message: "File created at " + path, title: "Epub Download" });
+      context.alertDialog.alert({ message: "File created at " + path, title: "Epub Download" });
 
     }
     console.log('EPUB saved at:', path.path(`${novel.name}.epub`));

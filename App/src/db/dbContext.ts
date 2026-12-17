@@ -18,7 +18,7 @@ import {
   sleep
 } from "../Methods";
 import { DetailInfo, ZipBook } from "../native";
-import { AlertDialog, newId } from "react-native-short-style";
+import { newId } from "react-native-short-style";
 import FileHandler from "../native/FileHandler";
 import { GoogleDrive } from "../native";
 let db: SQLiteDatabase;

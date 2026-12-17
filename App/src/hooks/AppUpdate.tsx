@@ -1,5 +1,5 @@
 import { UpdateAPK } from 'rn-update-apk';
-import { TouchableOpacity, Text, Icon, ProgressBar, View, AlertDialog } from 'react-native-short-style';
+import { TouchableOpacity, Text, Icon, ProgressBar, View } from 'react-native-short-style';
 import * as React from "react";
 import DeviceInfo from 'react-native-device-info';
 
@@ -13,7 +13,7 @@ export default () => {
             apkVersionUrl: 'https://raw.githubusercontent.com/1-AlenToma/Novelo/main/AppVersion_2.json',
             fileProviderAuthority: `${DeviceInfo.getBundleId()}.provider`,
             needUpdateApp: (needUpdate, whatsNew) => {
-                AlertDialog.confirm({
+                context.alertDialog.confirm({
                     message: `New version released, do you want to update?\n\n${whatsNew}`,
                     title: "Update Available"
                 }).then((c) => {
@@ -25,7 +25,7 @@ export default () => {
                 console.log("Force update will start")
             },
             notNeedUpdateApp: () => {
-                AlertDialog.alert({
+                context.alertDialog.alert({
                     message: "App is up to date",
                     title: "App Update"
                 });

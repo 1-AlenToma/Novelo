@@ -5,6 +5,25 @@ export * from "./native/SentencesSplitter";
 import { Platform, PermissionsAndroid } from 'react-native'; // Or equivalent for your framework
 import { checkManagePermission, requestManagePermission } from 'manage-external-storage';
 import { ParagraphChunk } from "./Types";
+import { Text, View } from "react-native-short-style";
+
+export const normalizeDialogMessage = (options: any) => {
+  if (!options) return options;
+
+  if (typeof options === "string") {
+    return <View css="he-95% wi-100% pal-5 bac-transparent"><Text css="fos-14 fow-400">{options}</Text></View>;
+  }
+
+  return {
+    ...options,
+    ...(typeof options.title === "string" && {
+      title: <Text css="fos-17 fow-700">{options.title}</Text>,
+    }),
+    ...(typeof options.message === "string" && {
+      message: <View css="he-95% wi-100% pal-5 bac-transparent"><Text css="fos-14 fow-400">{options.message}</Text></View>,
+    }),
+  };
+};
 
 export function buildChunksFromArray(
   rawText: string[],
@@ -339,7 +358,7 @@ const newId = () => {
 };
 
 const sleep = (minMs: number, maxMs?: number) => {
-  maxMs = maxMs ?? minMs +10;
+  maxMs = maxMs ?? minMs + 10;
   const delay = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
   return new Promise((resolve) => setTimeout(resolve, delay));
 };

@@ -31,7 +31,7 @@ const veryIntensiveTask =
     }));
 
     // dbSyncCheck
-    tasks.push(new EventEmitter(30, async () => {
+    tasks.push(new EventEmitter(60, async () => {
       try {
         if (context.appSettings.lastDataBaseCheck == undefined || days_between(context.appSettings.lastDataBaseCheck) > 1) {
           if (context.googleDrive.isSignedIn()) {
@@ -106,7 +106,7 @@ const veryIntensiveTask =
 
     while (BackgroundService.isRunning()) {
       for (const t of tasks) t.check();
-      await sleep(delay);
+      await sleep(delay ?? 3000);
     }
   };
 

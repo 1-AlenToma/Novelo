@@ -22,7 +22,7 @@ const addToDelete = (parserName: string, onBegin: Function, onEnd: Function) => 
   clearTimeout(deleteQueTimer);
   deleteQueTimer = setTimeout(async () => {
     const parserNames = [...deleteQue.keys()];
-    const answer = await AlertDialog.confirm({ title: "Missing Parsers", message: `${[...deleteQue.keys()].join()} no longer work. should i remove them from the app.\nnote: that will also clear all added books in favorit section that depends on those parsers.` })
+    const answer = await context.alertDialog.confirm({ title: "Missing Parsers", message: `${[...deleteQue.keys()].join()} no longer work. should i remove them from the app.\nnote: that will also clear all added books in favorit section that depends on those parsers.` })
     if (answer) {
       onBegin?.()
       for (let pName of parserNames) {
@@ -99,7 +99,7 @@ const ListItem = ({ item, zip, onParsed }: { item: string, zip: JSZip, onParsed:
     if (!appSettings.parsers)
       appSettings.parsers = [];
     if (state.parser.minVersion != undefined && state.parser.minVersion > context.version) {
-      AlertDialog.alert({ message: `The new parser require app version to at least be ${state.parser.minVersion}, and the current app version is ${context.version} \n please update your app to the newset version`, title: "App Version error" });
+      context.alertDialog.alert({ message: `The new parser require app version to at least be ${state.parser.minVersion}, and the current app version is ${context.version} \n please update your app to the newset version`, title: "App Version error" });
     } else {
       htmlContext.globalTemp.clear();
       context.parser.parserCodes.clear();

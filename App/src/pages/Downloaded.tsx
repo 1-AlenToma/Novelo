@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   Icon,
   ProgressBar,
-  AlertDialog,
   useTimer,
   Modal,
   ButtonGroup
@@ -58,7 +57,7 @@ const EpubHandler = ({
           state.progress = { ...info, percent: info.percent / 100 } as any
         });
       } catch (e) {
-        AlertDialog.alert(e?.toString() ?? "");
+        context.alertDialog.alert(e?.toString() ?? "");
         console.error(e);
       } finally {
         loader.hide();
@@ -291,7 +290,7 @@ const ItemRender = React.memo(({
               loader.hide();
               return;
             }
-            AlertDialog
+            context.alertDialog
               .confirm(
                 {
                   message: `You will be deleting ${item.name}.\n\nAre you sure?`,

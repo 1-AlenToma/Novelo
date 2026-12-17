@@ -41,7 +41,9 @@ export default ({
     "KeyboardState",
     "isFullScreen",
     "parser.all",
-    "parser.current"
+    "parser.current",
+    "googleDrive.signedIn",
+    "size"
   );
   const input = useRef();
   const sourceContainer = useRef({ close: () => { } });
@@ -127,8 +129,8 @@ export default ({
             style={{
               width:
                 context.parser.all.length > 1
-                  ? "90%"
-                  : "98%"
+                  ? (context.size.window.width as number) - ((24 * 4))
+                  : (context.size.window.width as number) - ((24 * 3))
             }}
             css="flex absolute le:5 he:85% juc:center pal:5 bow:1 bor:3 boc:#ccc overflow">
             <Text css="desc fos:14 invert">
@@ -160,6 +162,20 @@ export default ({
                   : x.text}
               </SingleTouchableOpacity>
             ))}
+            <SingleTouchableOpacity ifTrue={(inputEnabled && !onInputChange) == true}
+              css="mar:10 bac-transparent" onPress={locMem(() => {
+                context.alertDialog.alert({
+                  title: "Google Drive Backup",
+                  message: context.googleDrive.signedIn
+                    ? "You are signed in. Your library is automatically backed up once a day."
+                    : "Sign in to Google Drive to automatically back up your library and avoid losing your data.",
+                });
+
+              })}>
+              <Icon name="google-drive" type="MaterialCommunityIcons" style={{
+                color: context.googleDrive.signedIn ? "green" : "red"
+              }} />
+            </SingleTouchableOpacity>
             <ActionSheetButton
               ifTrue={(inputEnabled && !onInputChange && context.parser.all.length > 1) == true}
               css="mal:10 bac-transparent"
@@ -170,7 +186,7 @@ export default ({
                 <Icon
                   size={30}
                   type="MaterialIcons"
-                  name="extension" 
+                  name="extension"
                 />
               }>
               {parserLoader.elem}

@@ -70,7 +70,7 @@ const WatchAnime = (props: any) => {
             await loadChapter(chapter);
 
         } catch (e: any) {
-            AlertDialog.alert({ message: e.message, title: "Error" });
+            context.alertDialog.alert({ message: e.message, title: "Error" });
         }
 
     }

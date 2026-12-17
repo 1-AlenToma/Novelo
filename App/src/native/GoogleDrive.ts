@@ -13,8 +13,6 @@ GoogleSignin.configure({
 });
 
 
-
-
 export class GoogleDrive {
     signedIn: boolean;
     constructor() {
@@ -33,12 +31,21 @@ export class GoogleDrive {
     }
 
     async signOut(): Promise<void> {
-        await GoogleSignin.signOut();
-        this.signedIn = false;
+        try {
+            await GoogleSignin.signOut();
+            this.signedIn = false;
+        } catch (e) {
+            console.error("Google Sign-out failed:", e);
+        }
     }
 
     isSignedIn() {
-        return this.signedIn || (this.signedIn = GoogleSignin.hasPreviousSignIn());
+        try {
+            return this.signedIn || (this.signedIn = GoogleSignin.hasPreviousSignIn());
+        } catch (e) {
+            console.error(e);
+        }
+        return false;
     }
 
     async getDriveAccessToken(): Promise<string | null> {

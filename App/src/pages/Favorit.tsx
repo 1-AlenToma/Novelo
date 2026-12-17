@@ -5,7 +5,7 @@ import {
   FoldableItem,
   ChapterView,
 } from "../components";
-import { View, Text, Icon, AlertDialog, ActionSheet, ReadyView, Collabse, ScrollView } from "react-native-short-style/mems";
+import { View, Text, Icon, ActionSheet, ReadyView, Collabse, ScrollView } from "react-native-short-style/mems";
 import * as React from "react";
 import Header from "./Header";
 import { Book } from "../db";
@@ -120,8 +120,7 @@ const ItemRender = React.memo(({
                 css="invertco"
               />,
             onPress: () => {
-              AlertDialog
-                .confirm(
+              context.alertDialog.confirm(
                   {
                     message: `You will be deleting ${item.name}.\nAre you sure?`,
                     title: "Please Confirm"

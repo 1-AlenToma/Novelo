@@ -27,7 +27,6 @@ import Player from "./native/Player";
 import ImageCache from "./native/ImageCache";
 import BGService from "./native/BackgroundService";
 import { ConsoleInterceptor } from "./native/ConsoleInterceptor";
-import RNFS from 'react-native-fs-turbo';
 import { TTSManager } from "./native/TTSManager";
 import { AppState, AppStateStatus } from "react-native"
 import httpServer from "./native/HttpServer";
@@ -58,12 +57,13 @@ const privateData = new FileHandler(FilesPath.Private, "File");
 const debugMode = __DEV__;
 
 
+
 const data: IGlobalState = StateBuilder<GlobalType>(
     () => ({
         navigate: {
             read: (page, item: any) => {
                 if (!httpServer.started) {
-                    AlertDialog.alert("Ops: Background Service did not start, please wait..");
+                    data.alertDialog.alert("Ops: Background Service did not start, please wait..");
                     return false;
                 }
                 data.nav.navigate(page, item);
@@ -110,10 +110,10 @@ const data: IGlobalState = StateBuilder<GlobalType>(
             favoritItem: undefined,
             sliderValue: undefined,
         },
-        alertMessage: {
-            msg: undefined,
-            title: "Action",
-            confirm: (answer: boolean) => { }
+        alertDialog: {
+            alert: (options) => AlertDialog.alert(methods.normalizeDialogMessage(options)),
+            confirm: async (options) => await AlertDialog.confirm(methods.normalizeDialogMessage(options)),
+            toast: (options) => AlertDialog.toast(methods.normalizeDialogMessage(options))
         },
         novelFavoritInfo: {},
         player: {} as Player,
@@ -238,6 +238,7 @@ const data: IGlobalState = StateBuilder<GlobalType>(
         AppStart: async () => {
             try {
                 let appSettingWatcher: any = {};
+                data.googleDrive.isSignedIn();
                 //  await setupTTS();
                 //  await sayHello();
                 await context.batch(async () => {
