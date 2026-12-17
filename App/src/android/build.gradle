@@ -21,5 +21,17 @@ allprojects {
   }
 }
 
+subprojects { subproject ->
+    afterEvaluate {
+        if (subproject.hasProperty('android') && subproject.android.hasProperty('externalNativeBuild')) {
+            subproject.android.externalNativeBuild {
+                cmake {
+                    buildStagingDirectory = file("D:/cxx/${subproject.name}")
+                }
+            }
+        }
+    }
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
