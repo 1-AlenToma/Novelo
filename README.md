@@ -12,6 +12,12 @@ The app is totally free, if you are a developer then feel free to participate in
 <img width="24%" src="https://raw.githubusercontent.com/1-AlenToma/Novelo/main/App/Screenshots/6.PNG" />
 </p>
 
+### ☁️ Google Drive Cloud Backup & Restore
+* **Automatic Daily Backups:** Connect your Google account in Settings to automatically back up your library, reading progress, cover art, EPUBs, and app settings (`Novelo_Backup.zip`) once a day.
+* **Private App-Only Storage (`appDataFolder`):** Backups are stored inside a hidden app-specific folder in your Google Drive—Novelo never accesses or sees any of your personal Google Drive files.
+* **Chunked Resumable Uploads:** Large backups (100 MB+) now stream in 2 MB chunks to prevent out-of-memory crashes during upload.
+* **Non-Destructive Restore:** Download and merge your cloud backup into your local library without wiping out existing books.
+
 # How to make a new parser
 
 Download the source code, and build it.
