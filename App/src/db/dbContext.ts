@@ -180,7 +180,7 @@ export default class DbContext extends Database<TableNames> {
       if (options.epubs) {
         let files = await context.files.allFiles();
         let images = await context.imageCache.allFiles();
-        let cleanedImages = images.filter(x => !x.has("db/"));
+        let cleanedImages = images.filter(x => !x.has("db/") || x.has("epub/"));
         context.zip.appendFiles(...files, ...cleanedImages);
 
         for (let file of files) {
@@ -196,13 +196,6 @@ export default class DbContext extends Database<TableNames> {
 
           if (book) {
             item.epubs.push(novel);
-            if (book.parserName == "epub" && book.imageBase64 && !book.imageBase64.isBase64Url() && book.imageBase64.has("db/")) {
-              if (!cleanedImages.some(x => x.endsWith(book.imageBase64))) {
-                let img = images.find(x => x.endsWith(book.imageBase64));
-                if (img)
-                  context.zip.appendFiles(img);
-              }
-            }
             item.books.push(book);
           }
         }
