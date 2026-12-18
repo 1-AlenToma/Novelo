@@ -42,8 +42,7 @@ export default ({
     "isFullScreen",
     "parser.all",
     "parser.current",
-    "googleDrive.signedIn",
-    "size"
+    "googleDrive.signedIn"
   );
   const input = useRef();
   const sourceContainer = useRef({ close: () => { } });
@@ -129,8 +128,8 @@ export default ({
             style={{
               width:
                 context.parser.all.length > 1
-                  ? (context.size.window.width as number) - ((24 * 4))
-                  : (context.size.window.width as number) - ((24 * 3))
+                  ? "80%"
+                  : "85"
             }}
             css="flex absolute le:5 he:85% juc:center pal:5 bow:1 bor:3 boc:#ccc overflow">
             <Text css="desc fos:14 invert">
