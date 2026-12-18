@@ -12,6 +12,7 @@ GoogleSignin.configure({
     scopes: [DRIVE_APPDATA_SCOPE],
 });
 
+const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB chunks (must be a multiple of 256 KB for Google Drive)
 
 export class GoogleDrive {
     signedIn: boolean;
@@ -85,10 +86,25 @@ export class GoogleDrive {
         return data.files?.[0] ?? null;
     }
 
+
+
     /**
-     * ADD / UPDATE: Uploads raw Novelo_Backup.zip binary to Google Drive
+     * Helper: Converts a base64 chunk to a Uint8Array for fetch body
      */
-    async addBackupZip(localZipPath: string): Promise<boolean> {
+    private base64ToUint8Array(base64: string): Uint8Array {
+        const binary = atob(base64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+    }
+
+    /**
+     * ADD / UPDATE: Streams Novelo_Backup.zip in 2 MB chunks via Google Drive Resumable Upload
+     */
+    async addBackupZip(localZipPath: string, onProgress?: (procent: number) => void): Promise<boolean> {
         const accessToken = await this.getDriveAccessToken();
         if (!accessToken) return false;
 
@@ -99,48 +115,68 @@ export class GoogleDrive {
         }
 
         try {
-            // Read the local zip file as a raw binary Blob (no multipart boundary headers)
-            const fileUri = `file://${cleanPath}`;
-            const fileRes = await fetch(fileUri);
-            const blob = await fileRes.blob();
-
-            const existing = await this.getBackupInfo();
-            let fileId = existing?.id;
-
-            // Create metadata entry first if backup doesn't exist yet
-            if (!fileId) {
-                const metaRes = await fetch(DRIVE_API, {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${accessToken}`,
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        name: BACKUP_FILE_NAME,
-                        parents: ["appDataFolder"],
-                    }),
-                });
-
-                if (!metaRes.ok) {
-                    throw new Error(`Failed to create Drive metadata: ${await metaRes.text()}`);
-                }
-
-                const metaData = await metaRes.json();
-                fileId = metaData.id;
+            const stat = RNFS.stat(cleanPath);
+            const totalSize = Number(stat.size);
+            if (totalSize === 0) {
+                throw new Error("Backup zip file is empty (0 bytes).");
             }
 
-            // Upload raw zip bytes directly via uploadType=media
-            const uploadRes = await fetch(`${DRIVE_UPLOAD_API}/${fileId}?uploadType=media`, {
-                method: "PATCH",
+            const existing = await this.getBackupInfo();
+            const fileId = existing?.id;
+
+            // 1. Initiate a Resumable Upload session (PATCH existing file or POST new file in appDataFolder)
+            const initUrl = fileId
+                ? `${DRIVE_UPLOAD_API}/${fileId}?uploadType=resumable`
+                : `${DRIVE_UPLOAD_API}?uploadType=resumable`;
+
+            const initRes = await fetch(initUrl, {
+                method: fileId ? "PATCH" : "POST",
                 headers: {
                     Authorization: `Bearer ${accessToken}`,
-                    "Content-Type": "application/zip",
+                    "Content-Type": "application/json; charset=UTF-8",
+                    "X-Upload-Content-Type": "application/zip",
+                    "X-Upload-Content-Length": totalSize.toString(),
                 },
-                body: blob,
+                body: JSON.stringify(
+                    fileId
+                        ? { name: BACKUP_FILE_NAME }
+                        : { name: BACKUP_FILE_NAME, parents: ["appDataFolder"] }
+                ),
             });
 
-            if (!uploadRes.ok) {
-                throw new Error(`Drive upload failed: ${uploadRes.status} ${await uploadRes.text()}`);
+            if (!initRes.ok) {
+                throw new Error(`Failed to start resumable upload: ${initRes.status} ${await initRes.text()}`);
+            }
+
+            const sessionUri = initRes.headers.get("location");
+            if (!sessionUri) {
+                throw new Error("Google Drive did not return a resumable upload session URI.");
+            }
+
+            // 2. Read & upload 2 MB at a time from disk using react-native-fs-turbo
+            let offset = 0;
+            while (offset < totalSize) {
+                const length = Math.min(CHUNK_SIZE, totalSize - offset);
+                const base64Chunk = await RNFS.read(cleanPath, length, offset, "base64");
+                const binaryChunk = this.base64ToUint8Array(base64Chunk);
+
+                const endByte = offset + binaryChunk.byteLength - 1;
+                onProgress?.(totalSize.procent(offset));
+                const chunkRes = await fetch(sessionUri, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Length": binaryChunk.byteLength.toString(),
+                        "Content-Range": `bytes ${offset}-${endByte}/${totalSize}`,
+                    },
+                    body: binaryChunk.buffer as ArrayBuffer,
+                });
+
+                // 308 = Resume Incomplete (more chunks left), 200/201 = Upload complete
+                if (chunkRes.status !== 308 && chunkRes.status !== 200 && chunkRes.status !== 201) {
+                    throw new Error(`Chunk upload failed at offset ${offset}: ${chunkRes.status} ${await chunkRes.text()}`);
+                }
+
+                offset += binaryChunk.byteLength;
             }
 
             return true;
@@ -149,6 +185,7 @@ export class GoogleDrive {
             return false;
         }
     }
+
 
 
     /**

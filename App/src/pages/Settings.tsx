@@ -83,7 +83,7 @@ export default (props: any) => {
     let msg = await context.db.uploadData(uri.path);
     loader.hide();
     if (msg) context.alertDialog.alert({ message: msg });
-    else AlertDialog.toast({ message: "Data has been imported", type: "Success", title: "FileUpload" })
+    else AlertDialog.toast({ message: "Data has been imported, make sure to restart the app", type: "Success", title: "FileUpload" })
   };
 
   const itemPress = (item: any) => {
@@ -117,7 +117,7 @@ export default (props: any) => {
       </View>
       {loader.elem}
       <ScrollView css="mah-100%">
-        <View css="flex clb ma-5 pab-100">
+        <View css="flex clb ma-5 pab-30%">
           <View
             css="mih:99% ali:center bor:5 overflow invert">
             <View css="he:30% juc:center ali:center">
@@ -127,6 +127,7 @@ export default (props: any) => {
               />
               <Text css="desc co-red fow-bold">Version:{context.versionName}</Text>
             </View>
+            {dataLocation.elem}
             <TouchableOpacity
               css="invert settingButton"
               onPress={() => Linking.openURL("https://1-alentoma.github.io/Novelo").catch((err) =>
@@ -153,7 +154,7 @@ export default (props: any) => {
               />
               <Text>Privacy Policy</Text>
             </TouchableOpacity>
-            {dataLocation.elem}
+
             <AppUpdate />
             <AppServer />
             <TouchableOpacity

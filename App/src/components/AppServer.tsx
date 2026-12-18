@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Text, Button, FormItem, TextInput, Loader, Icon, Modal, TouchableOpacity, View } from "react-native-short-style";
+import { Text, Button, FormItem, TextInput, Loader, Icon, Modal, TouchableOpacity, View, ProgressBar, AlertDialog } from "react-native-short-style";
 import TextInputView from "./TextInputView";
 import { Linking } from "react-native";
 import DbContext from "../db/dbContext";
@@ -10,6 +10,7 @@ export const AppServer = () => {
     const state = buildState({
         isLoading: false,
         visible: false,
+        progress: 0,
         uplodedFileInfo: null as GoogleDrivefileInfo | null
     }).ignore("uplodedFileInfo").build();
 
@@ -31,13 +32,13 @@ export const AppServer = () => {
                 return;
             await context.batch(async () => {
                 console.info("loading server")
-                await context.db.uploadDbToServer();
-
+                await context.db.uploadDbToServer(undefined, (p) => state.progress = p);
             });
         } catch (e) {
             console.error(e);
         } finally {
-            state.isLoading = false
+            state.isLoading = false;
+            state.progress = 0;
         }
     }
 
@@ -55,7 +56,9 @@ export const AppServer = () => {
                 return;
             await context.batch(async () => {
                 console.info("loading local")
-                await context.db.downloadDbFromServer();
+                const msg = await context.db.downloadDbFromServer();
+                if (msg) context.alertDialog.alert({ message: msg });
+                else AlertDialog.toast({ message: "Data has been imported, make sure to restart the app", type: "Success", title: "FileUpload" })
             });
         } catch (e) {
             console.log(e);
@@ -82,8 +85,15 @@ export const AppServer = () => {
                 <Text css="desc co-green" ifTrue={context.googleDrive.signedIn && state.uplodedFileInfo != null}>{"\n"}LastUpdate: {new Date(state.uplodedFileInfo?.modifiedTime).toDateString()}</Text>
             </Text>
         </TouchableOpacity>
-        <Modal css="he-300 invert" header="Google Drive Sign in" addCloser={true} isVisible={state.visible} onHide={() => state.visible = false}>
+        <Modal css="he-300 invert"
+            header="Google Drive Sign in" addCloser={!state.isLoading}
+            isVisible={state.visible}
+            disableBlurClick={state.isLoading}
+            onHide={() => state.visible = false}>
             <Loader loading={state.isLoading} text="checking the server">
+                <ProgressBar ifTrue={state.progress > 0 && state.isLoading} css="mah-40" value={(state?.progress ?? .1) / 100}>
+                    <Text css="fow-bold co-white pal-5 tea-center">{"Uploading Please wait.."}</Text>
+                </ProgressBar>
                 <Text>Once signed in, Novelo automatically backs up your library once a day.</Text>
                 <View css="invert fl-1 ali-flex-end">
                     <View css="fl-1 he-100% wi-100% juc-center ali-center" ifTrue={!context.googleDrive.signedIn}>

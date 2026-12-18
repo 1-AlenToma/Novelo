@@ -33,7 +33,7 @@ const veryIntensiveTask =
     // dbSyncCheck
     tasks.push(new EventEmitter(60, async () => {
       try {
-        if (context.appSettings.lastDataBaseCheck == undefined || days_between(context.appSettings.lastDataBaseCheck) > 1) {
+        if (!__DEV__ && (context.appSettings.lastDataBaseCheck == undefined || days_between(context.appSettings.lastDataBaseCheck) > 1)) {
           if (context.googleDrive.isSignedIn()) {
             await context.db.uploadDbToServer(true);
           }

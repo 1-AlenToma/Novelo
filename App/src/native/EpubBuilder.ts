@@ -64,7 +64,7 @@ export const readEpub = async (uri: string, epubType: "" | "Unknown" | "Novel" |
           write: async () => {
             let content = await zip.files[filePath].load();
             if (filePath.isImage() && book.imagePath) {
-              await context.imageCache.write(book.imagePath.path(filePath.safeSplit("/", -1)), content)
+              await context.imageCache.write(book.imagePath.path(filePath.safeSplit("/", -1)), content) 
             }
           }
         } as ZipFileItem;

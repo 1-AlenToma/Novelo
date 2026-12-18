@@ -31,7 +31,7 @@ export default class DbContext extends Database<TableNames> {
   readonly Chapters = this.DbSet<Chapter>(Chapter);
   readonly AppSettings = this.DbSet<AppSettings>(AppSettings);
 
-  async uploadDbToServer(slintMode?: boolean) {
+  async uploadDbToServer(slintMode?: boolean, onProgress?: (procent: number) => void) {
     const fileName = "Novelo_Backup.zip";
     const tempZipFolder = RNFS.CachesDirectoryPath;
     let zipPath = `${tempZipFolder}/${fileName}`;
@@ -45,7 +45,7 @@ export default class DbContext extends Database<TableNames> {
         items: [],
       }, fileName, slintMode);
       console.info("fullPath", zipPath)
-      const uploaded = await context.googleDrive.addBackupZip(zipPath);
+      const uploaded = await context.googleDrive.addBackupZip(zipPath, onProgress);
       if (uploaded) {
         context.appSettings.lastDataBaseCheck = new Date();
         await context.appSettings.saveChanges();
@@ -64,7 +64,7 @@ export default class DbContext extends Database<TableNames> {
       if (downloadedZipPath) {
         try {
           // Feeds directly into your existing uploadData method!
-          await context.db.uploadData(downloadedZipPath);
+          return await context.db.uploadData(downloadedZipPath);
         } finally {
           if (RNFS.exists(downloadedZipPath)) {
             RNFS.unlink(downloadedZipPath);
@@ -180,14 +180,15 @@ export default class DbContext extends Database<TableNames> {
       if (options.epubs) {
         let files = await context.files.allFiles();
         let images = await context.imageCache.allFiles();
-        images = images.filter(x => !x.has("db/"));
-        context.zip.appendFiles(...files, ...images);
+        let cleanedImages = images.filter(x => !x.has("db/"));
+        context.zip.appendFiles(...files, ...cleanedImages);
 
         for (let file of files) {
           let novel: ZipBook = JSON.parse(
             await context.files.read(file) ?? "{}"
           );
           novel.fileName = file;
+
           let book = await this.Books.query.load("chapterSettings")
             .where
             .column(x => x.url).equalTo(novel.url)
@@ -195,6 +196,13 @@ export default class DbContext extends Database<TableNames> {
 
           if (book) {
             item.epubs.push(novel);
+            if (book.parserName == "epub" && book.imageBase64 && !book.imageBase64.isBase64Url() && book.imageBase64.has("db/")) {
+              if (!cleanedImages.some(x => x.endsWith(book.imageBase64))) {
+                let img = images.find(x => x.endsWith(book.imageBase64));
+                if (img)
+                  context.zip.appendFiles(img);
+              }
+            }
             item.books.push(book);
           }
         }
@@ -206,7 +214,8 @@ export default class DbContext extends Database<TableNames> {
         "tableName"
       );
       context.zip.data({ content: await JSON.stringify(item), path: "Novelo_Backup.json" });
-      context.zip.name = fileName ?? (newId() + ".zip")
+      if (fileName)
+        context.zip.name = fileName;
       await context.zip.zipFiles(folder, context.appSettings.filesDataLocation ?? context.files.DocumentDirectoryPath, slintMode);
       return context.zip._fullPath;
     } catch (e) {
@@ -216,6 +225,7 @@ export default class DbContext extends Database<TableNames> {
   };
 
   uploadData = async (uri: string) => {
+
     let total = 0;
     let index = 0;
     const calc = async (finished?: boolean, filePath?: string) => {
@@ -254,7 +264,9 @@ export default class DbContext extends Database<TableNames> {
         if (item.appSettings) {
           joinKeys(
             context.appSettings,
-            item.appSettings
+            item.appSettings,
+            "id",
+            "lastDataBaseCheck"
           );
           await context.appSettings.saveChanges();
         }
@@ -267,7 +279,7 @@ export default class DbContext extends Database<TableNames> {
             .equalTo(book.parserName)
             .firstOrDefault();
           if (b) {
-            joinKeys(b, book, "chapterSettings");
+            joinKeys(b, book, "chapterSettings", "id", "saveChanges");
             b.chapterSettings = [
               ...b.chapterSettings,
               ...book.chapterSettings.filter(
@@ -284,17 +296,16 @@ export default class DbContext extends Database<TableNames> {
           book.tableName = "Books";
           await this.save(book);
           total += book.chapterSettings.length;
-          const bulk = await this.Books.bulkSave();
+          const chapterBulk = await this.bulkSave<Chapter>("Chapters")
           for (let ch of book.chapterSettings) {
             ch.tableName = "Chapters";
             ch.parent_Id = book.id;
             await calc(false, book.name);
-            await this.save(ch);
-
-
+            chapterBulk.insertOrUpdate(ch, "id", "parent_Id", "url");
+            //await this.save(ch, undefined, "Chapters", true);
           }
+          await chapterBulk.execute();
           await calc(false, book.name);
-
         }
       }
 

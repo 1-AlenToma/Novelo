@@ -472,6 +472,7 @@ export default ({ ...props }: any) => {
           Downloaded and Added Epubs
         </Text>
         <ItemList
+          style={{paddingBottom: 20}}
           items={renderItems}
           container={locMem(({ item }: { item: Book | string }) => {
             if (!item || (typeof item == "object" && !item.url))

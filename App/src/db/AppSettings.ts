@@ -26,7 +26,7 @@ class AppSettings extends DBInit {
     shadowLength?: number = 1;
     ttsTargetChars?: number;
     fontStyle?: string = "normal";
-    selectedTheme: number;
+    selectedTheme: number = 0;
     lang?: string = "English";
     sentenceMargin?: number = 15;
     normalizeText?: boolean;

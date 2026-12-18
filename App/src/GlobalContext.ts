@@ -284,7 +284,7 @@ const data: IGlobalState = StateBuilder<GlobalType>(
                         });
                     }
 
-
+                  //  await globalDb.dropTables();
                     await globalDb.setUpDataBase();
                     await globalDb.migrateNewChanges();
                     data.appSettings = await globalDb.AppSettings.query.findOrSave(data.appSettings);
