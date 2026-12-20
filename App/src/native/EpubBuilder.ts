@@ -242,7 +242,6 @@ export const readEpub = async (uri: string, epubType: "" | "Unknown" | "Novel" |
       percent: 100,
       currentFile: "Wring Images"
     });
-    event?.remove();
   }
 }
 
