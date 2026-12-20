@@ -64,7 +64,7 @@ export const readEpub = async (uri: string, epubType: "" | "Unknown" | "Novel" |
           write: async () => {
             let content = await zip.files[filePath].load();
             if (filePath.isImage() && book.imagePath) {
-              await context.imageCache.write(book.imagePath.path(filePath.safeSplit("/", -1)), content) 
+              await context.imageCache.write(book.imagePath.path(filePath.safeSplit("/", -1)), content)
             }
           }
         } as ZipFileItem;
@@ -242,6 +242,7 @@ export const readEpub = async (uri: string, epubType: "" | "Unknown" | "Novel" |
       percent: 100,
       currentFile: "Wring Images"
     });
+    event?.remove();
   }
 }
 
@@ -442,7 +443,8 @@ export const createEpub = async (novel: DetailInfo, book: Book, path: string, on
         percent: novel.chapters.length.procent(chapterIndex),
         currentFile: `Parsing Chapter (${chapter.name})`
       });
-
+      if (chapterIndex % 5 === 0)
+        await methods.sleep(10)
       chapterIndex++;
     }
 
@@ -509,7 +511,7 @@ export const createEpub = async (novel: DetailInfo, book: Book, path: string, on
 
 
       onUpdate({
-        percent: 0.9,
+        percent: 90,
         currentFile: `Genereting Epub`
       });
       //  await ZipFile(folder, path);
@@ -521,7 +523,7 @@ export const createEpub = async (novel: DetailInfo, book: Book, path: string, on
     if (writeFile) {
       await writeBufferToFile();
       onUpdate({
-        percent: 1,
+        percent: 100,
         currentFile: `Genereting Epub`
       });
       context.alertDialog.alert({ message: "File created at " + path, title: "Epub Download" });

@@ -208,7 +208,9 @@ const ItemRender = React.memo(({
     if (file) {
       const path = await context.browser.pickFolder("Choose where to save the file", ["epub"]);
       if (path) {
+        itemState.downloadFileInfo.percent = 0.1
         loader.show();
+
         epubDownloadTimer(async () => {
           try {
             await createEpub(file, item, path.path, (info) => {
@@ -217,6 +219,7 @@ const ItemRender = React.memo(({
             });
           } finally {
             loader.hide();
+            itemState.downloadFileInfo.percent = 0;
           }
         });
       }
@@ -226,8 +229,8 @@ const ItemRender = React.memo(({
   }, books, fileItems)
 
 
-  const novelInfo = fileItems.find(x => item.url === x.url);
-  const chapterLength = (novelInfo?.chapters.length ?? 0)
+  const novelInfo = locMemo(() => fileItems.find(x => item.url === x.url), fileItems);
+  const chapterLength = (novelInfo?.chapters.length ?? 0);
   return (
     <FoldableItem
       single={true}
@@ -369,10 +372,9 @@ const ItemRender = React.memo(({
         css="clearwidth bor:5 pal:5 he:60 row di:flex juc:flex-start invert">
         {loader.elem ?? elem}
 
-        <ProgressBar css="_abc he-100% bac-red" ifTrue={itemState.downloadFileInfo.percent > 0 && itemState.downloadFileInfo.percent < 1 && loader.loading} value={itemState.downloadFileInfo.percent}>
-          <Text css="fos-12 bold co-#FFFFFF">{itemState.downloadFileInfo.currentFile}
-
-          </Text>
+        <ProgressBar css="_abc he-100%" ifTrue={itemState.downloadFileInfo.percent > 0 && loader.loading} value={itemState.downloadFileInfo.percent}>
+          <Text ifTrue={itemState.downloadFileInfo.percent == 0.1} css="fos-12 bold co-red">Loading Please wait...</Text>
+          <Text ifTrue={itemState.downloadFileInfo.percent != 0.1} css="fos-12 bold co-#FFFFFF">{itemState.downloadFileInfo.currentFile}</Text>
         </ProgressBar>
         <Image
           url={item.imageBase64}
@@ -472,7 +474,7 @@ export default ({ ...props }: any) => {
           Downloaded and Added Epubs
         </Text>
         <ItemList
-          style={{paddingBottom: 20}}
+          style={{ paddingBottom: 20 }}
           items={renderItems}
           container={locMem(({ item }: { item: Book | string }) => {
             if (!item || (typeof item == "object" && !item.url))

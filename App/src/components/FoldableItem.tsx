@@ -119,12 +119,13 @@ export default ({
         })}
         css="wi:98% ri:5 to:5 overflow:visible bor:5 absolute zi:1 ali:flex-end juc:flex-end">
         {!disableLongPress ? (
-          <ActionSheet size={"50%"} isVisible={state.longPressVisible} onHide={locMem(() => state.longPressVisible = false)}>
+          <ActionSheet size={"50%"} isVisible={state.longPressVisible}
+            onHide={locMem(() => state.longPressVisible = false)}>
             <ScrollView
               style={locMem({ maxWidth: "100%" })}
               showsVerticalScrollIndicator={true}
               css="zi:1 clearheight">
-              {locMem( Array.isArray(buttons)
+              {locMem(Array.isArray(buttons)
                 ? [...buttons].reverse().map((x, i) => (
                   <SingleTouchableOpacity
                     css={`invert settingButton`}

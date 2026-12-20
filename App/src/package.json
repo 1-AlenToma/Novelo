@@ -97,7 +97,7 @@
     "react-native-reanimated": "^4.8.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
-    "react-native-short-style": "^1.4.6",
+    "react-native-short-style": "^1.4.9",
     "react-native-svg": "^15.16.2",
     "react-native-translator": "^2.0.0",
     "react-native-ts-sqlite-orm": "^0.2.6",
@@ -126,6 +126,6 @@
   "private": true,
   "allowScripts": {
     "msgpackr-extract@3.0.4": true,
-    "react-native-nitro-http-server@1.10.0": true
+    "react-native-nitro-http-server@1.11.0": true
   }
 }
