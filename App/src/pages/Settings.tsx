@@ -117,7 +117,7 @@ export default (props: any) => {
       </View>
       {loader.elem}
       <ScrollView css="mah-100%">
-        <View css="flex clb ma-5 pab-30%">
+        <View css="flex clb ma-5 pab-300">
           <View
             css="mih:99% ali:center bor:5 overflow invert">
             <View css="he:30% juc:center ali:center">
