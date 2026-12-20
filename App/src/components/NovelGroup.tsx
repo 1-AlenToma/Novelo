@@ -121,7 +121,7 @@ export default memo(
               });
             })}
             vMode={vMode}
-            enableSwap={vMode !== true}
+            enableSwap={false}
             onEndReached={locMem(() => {
               if (!loader.loading) {
                 loader.show();
