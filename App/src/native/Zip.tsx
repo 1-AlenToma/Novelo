@@ -1,4 +1,4 @@
-import { zip, unzip, unzipAssets, subscribe } from 'react-native-zip-archive';
+import { zip, unzip, unzipAssets, subscribe, BEST_COMPRESSION, BEST_SPEED } from 'react-native-zip-archive';
 import RNF from "react-native-fs-turbo";
 import FileHandler from './FileHandler';
 import { ProgressBar, Text } from 'react-native-short-style';
@@ -136,7 +136,7 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
                     this.trigger("CopyProgress", { progress: (this._files.length + this._data.length).procent(index), color: "green", filePath: data.path });
             }
             this._fullPath = this._des.path(this._name);
-            await zip(handler.dir, this._fullPath);
+            await zip(handler.dir, this._fullPath, { compressionLevel: BEST_COMPRESSION });
             await handler.deleteDir();
         } catch (e) {
             console.error("ZipFiles", e, "des", des, "root", root);

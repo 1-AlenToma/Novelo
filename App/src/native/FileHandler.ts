@@ -236,7 +236,6 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
 
 
     useEffect(() => {
-
       const getData = async (
         op: string,
         fileName?: string,

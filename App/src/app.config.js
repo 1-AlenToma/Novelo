@@ -54,6 +54,7 @@ export default {
   "plugins": [
     "onnxruntime-react-native",
     "expo-splash-screen",
+    "react-native-zip-archive",
     [
       "expo-screen-orientation",
       {

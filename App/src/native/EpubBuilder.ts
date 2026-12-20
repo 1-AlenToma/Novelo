@@ -5,7 +5,7 @@ import RNFS from 'react-native-fs-turbo';
 import IDOMParser from "advanced-html-parser";
 import Player from "./Player";
 import { FilesPath, ZipFileItem, OPFContent } from "../Types";
-import { unzip, subscribe } from 'react-native-zip-archive';
+import { unzip, subscribe, BEST_COMPRESSION } from 'react-native-zip-archive';
 import FileHandler from "./FileHandler";
 
 
