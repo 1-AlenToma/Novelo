@@ -1,0 +1,39 @@
+body {
+    font-family: serif;
+    margin: 1em;
+    line-height: 1.5;
+    color: #333;
+}
+
+h1 {
+    font-size: 2em;
+    color: #4A90E2;
+}
+
+p {
+    font-size: 1em;
+}
+
+body img {
+    max-width: 98%;
+}
+
+.Manga img {
+    margin: auto;
+    margin-bottom: 5px;
+    display: block;
+}
+
+br {
+    display: none;
+}
+
+strong {
+    font-weight: bold !important;
+}
+
+.italic,
+i {
+    display: inline !important;
+    font-style: italic !important;
+}

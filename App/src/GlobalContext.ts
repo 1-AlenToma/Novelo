@@ -31,7 +31,7 @@ import { TTSManager } from "./native/TTSManager";
 import { AppState, AppStateStatus } from "react-native"
 import httpServer from "./native/HttpServer";
 import { AlertDialog } from "react-native-short-style";
-import { GoogleDrive } from "./native";
+import { GoogleDrive, EpubBuilder } from "./native";
 
 
 LogBox.ignoreLogs([
@@ -60,6 +60,7 @@ const debugMode = __DEV__;
 
 const data: IGlobalState = StateBuilder<GlobalType>(
     () => ({
+        epubBuilder: new EpubBuilder(),
         navigate: {
             read: (page, item: any) => {
                 if (!httpServer.started) {

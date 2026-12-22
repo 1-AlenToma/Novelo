@@ -49,7 +49,7 @@ export default class EventTrigger<RETURN, K extends string> {
     /**
      * Trigger a single key
      */
-    async trigger<T extends any[] = any[]>(key: K, ...values: T) {
+    async trigger<T extends RETURN[] = RETURN[]>(key: K, ...values: T) {
         for (const { keys, fn } of this.listeners.values()) {
             if (keys.includes(key)) {
                 await fn(key, ...values);

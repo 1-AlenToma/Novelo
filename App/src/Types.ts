@@ -9,7 +9,8 @@ import {
   Parser,
   Html,
   ImageTempCacher,
-  GoogleDrive
+  GoogleDrive,
+  EpubBuilder
 } from "./native";
 import FileHandler from "./native/FileHandler"
 import { AppSettings, TableNames } from "./db";
@@ -325,6 +326,7 @@ export type ReadProps = {
 
 export type GlobalType =
   {
+    epubBuilder: EpubBuilder,
     navigate: {
       read: (page: "WatchAnime" | "ReadChapter", item: ReadProps) => boolean;
     }

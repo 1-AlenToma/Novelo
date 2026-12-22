@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="BookId">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>${escapedTitle}</dc:title>
+    <dc:language>en</dc:language>
+    <dc:identifier id="BookId">${novel.url}</dc:identifier>
+    <dc:description>${escapedDesc}</dc:description>
+    <meta name="noveltype" content="${novel.type}"/>
+    ${cover ? `<meta name="cover" content="cover-image"/>` : ""}
+  </metadata>
+  <manifest>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+    <item id="style" href="style.css" media-type="text/css"/>
+    ${cover ? `<item id="cover-image" href="images/cover.jpg" media-type="image/jpeg"/>` : ""}
+    ${cover ? `<item id="cover-page" href="chapters/cover.xhtml" media-type="application/xhtml+xml"/>` : ""}
+    ${novelChapters.map((_, index) => `<item id="chapter${index}" href="chapters/${index}.xhtml" media-type="application/xhtml+xml"/>`).join("\n    ")}
+    ${generatedImages.map((imgPath, index) => `<item id="img${index}" href="${imgPath}" media-type="image/jpeg"/>`).join("\n    ")}
+  </manifest>
+  <spine toc="ncx">
+    ${cover ? `<itemref idref="cover-page"/>` : ""}
+    ${novelChapters.map((_, index) => `<itemref idref="chapter${index}"/>`).join("\n    ")}
+  </spine>
+</package>

@@ -21,10 +21,7 @@ import {
 } from "../hooks";
 import { Book } from "../db";
 import {
-  DetailInfo,
-  ZipBook,
-  createEpub,
-  readEpub
+  DetailInfo
 } from "../native";
 import FileHandler from "../native/FileHandler"
 import { IReadDirItem } from "../Types";
@@ -41,21 +38,16 @@ const EpubHandler = ({
     state: {
       skipImages: false,
       loadedEpubPath: undefined as IReadDirItem,
-      loadedEpubType: "Unknown",
-      progress: {
-        percent: 0,
-        currentFile: ""
-      }
+      loadedEpubType: "Unknown"
     }
   });
-  const timer = useTimer(10)
+  const timer = useTimer(10);
+  const readProgress = context.epubBuilder.useReadEpub();
   const loadEpub = (item: IReadDirItem) => {
     loader.show();
     timer(async () => {
       try {
-        await readEpub(item.path, state.loadedEpubType as any, (info) => {
-          state.progress = { ...info, percent: info.percent / 100 } as any
-        });
+        await context.epubBuilder.readEpub(item.path, state.loadedEpubType as any);
       } catch (e) {
         context.alertDialog.alert(e?.toString() ?? "");
         console.error(e);
@@ -68,14 +60,14 @@ const EpubHandler = ({
   return render(
     <>
       <View
-        ifTrue={() =>
-          loader.elem ? true : false
-        }
+        ifTrue={() => loader.elem ? true : false}
         css="absolute clearboth zi:500 clb">
         <View css="clearboth he:80 zi:500 juc:center ali:center absolute le:0 to:40% clb">
           {loader.elem}
-          <ProgressBar css="_abc he-100% bac-red" ifTrue={state.progress.percent > 0 && state.progress.percent < 1 && loader.loading} value={state.progress.percent}>
-            <Text css="fos-12 bold co-#FFFFFF">{state.progress.currentFile}</Text>
+          <ProgressBar css="_abc he-100% bac-red"
+            ifTrue={readProgress?.progress !== undefined && loader.loading}
+            value={(readProgress?.progress ?? 0) / 100}>
+            <Text css="fos-12 bold co-#FFFFFF">{readProgress?.text}</Text>
           </ProgressBar>
         </View>
       </View>
@@ -178,11 +170,7 @@ const ItemRender = React.memo(({
   const itemState = buildState(() =>
   ({
     info: undefined as string | undefined,
-    downloadFileInfo: {
-      percent: 0,
-      currentFile: ""
-    }
-  })).ignore("downloadFileInfo").build();
+  })).build();
 
   useEffect(() => {
     getInfo(books.find(x => x.url === item.url) ?? item);
@@ -200,6 +188,7 @@ const ItemRender = React.memo(({
   }, books, fileItems)
 
   item = locMemo(() => books.find(x => x.url === item.url) ?? item, books);
+  const epubWriteProgress = context.epubBuilder.useCreateEpub(item.url)
 
   const downloadEpub = locMem(async () => {
     let file = fileItems.find(
@@ -208,18 +197,12 @@ const ItemRender = React.memo(({
     if (file) {
       const path = await context.browser.pickFolder("Choose where to save the file", ["epub"]);
       if (path) {
-        itemState.downloadFileInfo.percent = 0.1
         loader.show();
-
         epubDownloadTimer(async () => {
           try {
-            await createEpub(file, item, path.path, (info) => {
-              if (info)
-                itemState.downloadFileInfo = { ...info, percent: info.percent / 100 } as any;
-            });
+            await context.epubBuilder.createEpub(file, item, path.path);
           } finally {
             loader.hide();
-            itemState.downloadFileInfo.percent = 0;
           }
         });
       }
@@ -372,9 +355,9 @@ const ItemRender = React.memo(({
         css="clearwidth bor:5 pal:5 he:60 row di:flex juc:flex-start invert">
         {loader.elem ?? elem}
 
-        <ProgressBar css="_abc he-100%" ifTrue={itemState.downloadFileInfo.percent > 0 && loader.loading} value={itemState.downloadFileInfo.percent}>
-          <Text ifTrue={itemState.downloadFileInfo.percent == 0.1} css="fos-12 bold co-red">Loading Please wait...</Text>
-          <Text ifTrue={itemState.downloadFileInfo.percent != 0.1} css="fos-12 bold co-#FFFFFF">{itemState.downloadFileInfo.currentFile}</Text>
+        <ProgressBar css="_abc he-100%" ifTrue={epubWriteProgress?.progress != undefined && loader.loading} value={(epubWriteProgress?.progress ?? 0) / 100}>
+          <Text ifTrue={epubWriteProgress?.progress <= 1} css="fos-12 bold co-red">Loading Please wait...</Text>
+          <Text ifTrue={epubWriteProgress?.progress > 1} css="fos-12 bold co-#FFFFFF">{epubWriteProgress?.text}</Text>
         </ProgressBar>
         <Image
           url={item.imageBase64}
@@ -489,9 +472,7 @@ export default ({ ...props }: any) => {
           vMode={true}
         />
         <View
-          ifTrue={() =>
-            loader.elem ?? elem ? true : false
-          }
+          ifTrue={() => loader.elem ?? elem ? true : false}
           css="wi-105% he:80 zi:500 juc:center ali:center absolute le:0 to:40%">
           {loader.elem ?? elem}
         </View>

@@ -38,7 +38,8 @@
             },
             {
                 "path": "../WebAssets/webMessageHandler.js",
-                "inbuild": false
+                "inbuild": false,
+                "name": "webMessageHandler"
             }
         ],
         "keys": [
@@ -60,6 +61,41 @@
             "font",
             "__DEV__"
         ],
+        "globalVar": "AssetsLinkEditor"
+    },
+    {
+        "output": "./assets/epub.ts",
+        "format": "esm",
+        "minify": true,
+        "indent": 0,
+        "compress": true,
+        "assets": [
+            {
+                "path": "../WebAssets/epub/style.css",
+                "name": "style"
+            },
+            {
+                "path": "../WebAssets/epub/toc.ncx",
+                "type": "html",
+                "name": "toc"
+            },
+            {
+                "path": "../WebAssets/epub/content.opf",
+                "type": "html",
+                "name": "content"
+            },
+            {
+                "path": "../WebAssets/epub/container.xml",
+                "type": "html",
+                "name": "container"
+            },
+            {
+                "path": "../WebAssets/epub/container.xml",
+                "type": "html",
+                "name": "chapter"
+            }
+        ],
+        "keys": [],
         "globalVar": "AssetsLinkEditor"
     }
 ]
