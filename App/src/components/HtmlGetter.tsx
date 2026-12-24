@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import WebView, { WebViewProps } from "react-native-webview";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { Modal, Text, useTimer } from "react-native-short-style"
 import { WebViewFetchData } from "../Types";
 import { getSystemJS } from "../JSConstant";
@@ -45,6 +45,7 @@ const ProtectionModal = React.memo(({ item, onHide }: { item?: WebViewFetchData,
         Tries left:{4 - (tried ?? 0)}
       </Text>
       <WebView
+        androidLayerType={Platform.OS === "android" && Number(Platform.Version) < 31 ? "software" : "none"}
         ref={locMem<any>((c) => {
           if (c !== null)
             webView.current = funcMapper(c);
