@@ -276,7 +276,7 @@ export default ({ ...props }: any) => {
           if ((txt ?? "").empty() && (state.text?.text ?? "").empty())
             return;
           state.batch(() => {
-            state.text = SearchDetail.n(txt).Page(0);
+            state.text = SearchDetail.n(txt).set("page", 0);
             state.items = [];
           });
           if (txt?.has())

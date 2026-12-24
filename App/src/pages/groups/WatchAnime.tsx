@@ -165,6 +165,7 @@ const WatchAnime = (props: any) => {
                     <View ifTrue={state.displayHeader} css={`bac:${context.appSettings.backgroundColor} flex-1`}>
                         {loader.elem}
                         <WebView
+                            {...methods.webViewDefaultProps}
                             injectedJavaScript={`
 
                         window.postmsg = (type, data) => {
@@ -227,13 +228,10 @@ const WatchAnime = (props: any) => {
                                 return false;
                             }}
                             nestedScrollEnabled={true}
-                            cacheEnabled={true}
                             source={{
                                 uri: state.selectedChapter.url
                             }}
-                            contentMode="mobile"
                             scalesPageToFit={true}
-                            originWhitelist={["*"]}
                             scrollEnabled={true}
                             userAgent="Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
                             setSupportMultipleWindows={false}
@@ -251,11 +249,6 @@ const WatchAnime = (props: any) => {
 
                                 }}
                             onMessage={({ nativeEvent }) => onMassage(nativeEvent.data)}
-                            allowFileAccess={true}
-                            allowFileAccessFromFileURLs={true}
-                            allowUniversalAccessFromFileURLs={true}
-                            javaScriptEnabled={true}
-                            allowsFullscreenVideo={true}
                         />
                     </View>
                 </>) : loader.elem

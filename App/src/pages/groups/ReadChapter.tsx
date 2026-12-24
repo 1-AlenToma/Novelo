@@ -221,8 +221,8 @@ const Modoles = () => {
                items.forEach(x=> x.remove())
                //alert(items.length)
               `}
+              {...methods.webViewDefaultProps}
               nestedScrollEnabled={true}
-              cacheEnabled={true}
               source={locMemo(() => ({
                 uri: `https://translate.google.com/m?hl=en&sl=en&tl=${LANGUAGE_TABLE[
                   context.appSettings.lang ?? "English"
@@ -231,12 +231,9 @@ const Modoles = () => {
                     context.player.menuOptions.textToTranslate ?? ""
                   )}`
               }), context.appSettings.lang, context.player.menuOptions?.textToTranslate)}
-              contentMode="mobile"
               scalesPageToFit={true}
-              originWhitelist={["*"]}
               scrollEnabled={true}
               userAgent="Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
-              setSupportMultipleWindows={false}
               style={
                 locMem({
                   flexGrow: 1,
@@ -244,10 +241,6 @@ const Modoles = () => {
                   flex: 1
                 })
               }
-              allowFileAccess={true}
-              allowFileAccessFromFileURLs={true}
-              allowUniversalAccessFromFileURLs={true}
-              javaScriptEnabled={true}
             />
           </View>
         </View> : null}
@@ -262,17 +255,14 @@ const Modoles = () => {
         {context.player.menuOptions.define != undefined ? <View css="flex">
           <View css="form flex">
             <WebView
+              {...methods.webViewDefaultProps}
               nestedScrollEnabled={true}
-              cacheEnabled={true}
               source={locMemo(() => ({
                 uri: context.player.menuOptions.define
               }), context.player.menuOptions.define)}
-              contentMode="mobile"
               scalesPageToFit={true}
-              originWhitelist={locMem(["*"])}
               scrollEnabled={true}
               userAgent="Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
-              setSupportMultipleWindows={false}
               style={
                 locMem({
                   flexGrow: 1,
@@ -280,10 +270,6 @@ const Modoles = () => {
                   flex: 1
                 })
               }
-              allowFileAccess={true}
-              allowFileAccessFromFileURLs={true}
-              allowUniversalAccessFromFileURLs={true}
-              javaScriptEnabled={true}
             />
           </View>
         </View> : null}
@@ -1036,14 +1022,14 @@ const InternalWeb = ({ state, ...props }: any) => {
             Clipboard.setString(item.selection);
           } else if (item.text === "Define") {
             context.player.menuOptions.define = `https://www.google.com/search?q=define%3A${item.selection.replace(/ /g, "+")}&sca_esv=ae00ca4afbc9d4da&sxsrf=ACQVn09Tncl4Kw9jpIkzEAaZtuZjWgKj5Q%3A1708602991908&ei=bzbXZcP_Ns2mwPAPpd2WiAU&oq=define%3Asystem&gs_lp=EhNtb2JpbGUtZ3dzLXdpei1zZXJwIg1kZWZpbmU6c3lzdGVtSI9sUM4IWI5ocAJ4AZABAZgB4QGgAfMSqgEGMjAuNC4xuAEDyAEA-AEBqAIPwgIKEAAYRxjWBBiwA8ICDRAAGIAEGIoFGEMYsAPCAhMQLhiABBiKBRhDGMcBGNEDGLADwgIKECMYgAQYigUYJ8ICCBAAGIAEGMsBwgIHECMY6gIYJ8ICBBAjGCfCAgoQABiABBiKBRhDwgIUEC4YgAQYigUYsQMYgwEYxwEYrwHCAgsQABiABBixAxiDAcICCBAAGIAEGLEDwgIOEC4YgAQYxwEYrwEYjgXCAg4QLhiABBiKBRixAxiDAcICCBAuGIAEGLEDwgIFEAAYgATCAgQQABgDwgIHEAAYgAQYCogGAZAGEQ&sclient=mobile-gws-wiz-serp`;
-          } else if (item.text === "Edit") {
+          } else if (item.text === "Edit" ) {
             context.player.menuOptions.textEdit = {
               edit: item.selection,
               bgColor: undefined,
               comments: undefined,
               editWith: item.selection
             };
-          } else if (item.text === "Delete" && item.selection && item.selection.length > 1) {
+          } else if (item.text === "Delete" && item.selection && item.selection.length >= 1) {
             context.player.book.textReplacements.push(
               {
                 edit: item.selection,

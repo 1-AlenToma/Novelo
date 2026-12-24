@@ -97,10 +97,10 @@ class Player {
       if (this.novel.type && this.novel.type.isManga()) {
         return (this.html = html ?? "");
       }
-      let txt = html ?? this.currentChapter.content ?? this.html;
+      let txt = (html ?? this.currentChapter.content ?? this.html).trim();
       const isEpubTypeChapter = !/(<img )|(<table )/g.test(html) && this.isNovelType;
 
-      txt = new Html(txt).remove("script, style, iframe").html;
+      txt = new Html(txt).remove("script, style, iframe, input, button").html;
       if (this.isNovelType && context.appSettings.normalizeText)
         txt = txt.normalizeHtml();
 
@@ -123,6 +123,8 @@ class Player {
       }
 
       this.chapterArray = txt.htmlArray(false, true, true, true);
+      if (this.html === txt)
+        txt += " ";
       this.html = txt;
       return txt;
     }

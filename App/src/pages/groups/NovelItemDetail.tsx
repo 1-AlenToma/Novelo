@@ -117,16 +117,13 @@ export default ({ ...props }: any) => {
             injectedJavaScript={methods.injectCSS(`.pgAdWrapper, #div-gpt-ad-noid_blank {
               display:none !important; visibility: hidden;opacity:0;
               }`)}
+            {...methods.webViewDefaultProps}
             nestedScrollEnabled={true}
-            cacheEnabled={true}
             source={locMem({
               uri: state.novel.novelUpdateUrl
             }, state.novel.novelUpdateUrl)}
-            contentMode="mobile"
             scalesPageToFit={true}
-            originWhitelist={["*"]}
             scrollEnabled={true}
-            setSupportMultipleWindows={false}
             style={locMem(
               {
                 flexGrow: 1,
@@ -134,10 +131,6 @@ export default ({ ...props }: any) => {
                 flex: 1
               }
             )}
-            allowFileAccess={true}
-            allowFileAccessFromFileURLs={true}
-            allowUniversalAccessFromFileURLs={true}
-            javaScriptEnabled={true}
           />
         </View>
       </Modal>
@@ -554,20 +547,16 @@ export default ({ ...props }: any) => {
             }
             true;
             `}
+              {...methods.webViewDefaultProps}
               nestedScrollEnabled={true}
-              cacheEnabled={true}
-              thirdPartyCookiesEnabled={true}
               mixedContentMode='always'
               sharedCookiesEnabled={true}
               source={locMem({
                 uri: state.novel.commentScript?.url
               }, state.novel.commentScript?.url)}
-              contentMode="mobile"
               scalesPageToFit={true}
-              originWhitelist={["*"]}
               scrollEnabled={true}
               userAgent="Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
-              setSupportMultipleWindows={false}
               style={locMem(
                 {
                   flexGrow: 1,
@@ -576,12 +565,6 @@ export default ({ ...props }: any) => {
 
                 }
               )}
-              allowFileAccess={true}
-              allowFileAccessFromFileURLs={true}
-              allowUniversalAccessFromFileURLs={
-                true
-              }
-              javaScriptEnabled={true}
             />
           </View>
         </TabView>

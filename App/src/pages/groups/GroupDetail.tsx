@@ -6,7 +6,7 @@ import { useNavigation } from "../../hooks";
 export default (props: any) => {
   const [{ groupIndex }, _, navigation] = useNavigation(props);
   return (
-    <View css="flex">
+    <View css="fl-1">
       <NovelGroup
         itemIndex={groupIndex}
         vMode={true}

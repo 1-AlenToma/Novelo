@@ -11,23 +11,7 @@ const debug = false;
 const maxCalls = 3;
 
 
-const webViewDefaultProps = {
-  sharedCookiesEnabled: true,
-  thirdPartyCookiesEnabled: true,
-  javaScriptEnabled: true,
-  domStorageEnabled: true,
-  cacheEnabled: true,
-  incognito: false,
-  androidLayerType: "software",
-  allowUniversalAccessFromFileURLs: true,
-  contentMode: "mobile",
-  originWhitelist: ["*"],
-  setSupportMultipleWindows: false,
-  allowFileAccess: true,
-  allowFileAccessFromFileURLs: true,
-  // userAgent: "Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
 
-} as WebViewProps;
 
 const blackListed = {}
 
@@ -96,7 +80,7 @@ const ProtectionModal = React.memo(({ item, onHide }: { item?: WebViewFetchData,
 
         }, url)}
 
-        {...webViewDefaultProps}
+        {...methods.webViewDefaultProps}
         userAgent={item?.props?.userAgent}
 
         style={
@@ -176,10 +160,11 @@ export default () => {
   return (
     <View style={locMem<any>(!debug ? {
       position: "absolute",
-      top: 0,
-      left: 0,
-      width: 0,
-      height: 0,
+      top: -1,
+      left: -1,
+      width: 1,
+      height: 1,
+      opacity: 0.01,
       overflow: "hidden"
     } : { flex: 1, height: 200 }, debug)}>
       <ProtectionModal item={protection} onHide={handleHide} />
@@ -190,13 +175,14 @@ export default () => {
           timers[i](() => exec(x), waitTime);
           return (
             <WebView
+              androidLayerType="software"
               ref={c => {
                 webViews[i] = funcMapper(c);
               }}
               key={x.id}
               userAgent={x.props?.userAgent}
               injectedJavaScriptBeforeContentLoaded={x.systemJs}
-              {...webViewDefaultProps}
+              {...methods.webViewDefaultProps}
               source={{
                 uri: x.url
               }}

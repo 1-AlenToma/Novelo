@@ -6,6 +6,25 @@ import { Platform, PermissionsAndroid } from 'react-native'; // Or equivalent fo
 import { checkManagePermission, requestManagePermission } from 'manage-external-storage';
 import { ParagraphChunk } from "./Types";
 import { Text, View } from "react-native-short-style";
+import { WebViewProps } from "react-native-webview";
+
+export const webViewDefaultProps = {
+  sharedCookiesEnabled: true,
+  thirdPartyCookiesEnabled: true,
+  javaScriptEnabled: true,
+  domStorageEnabled: true,
+  cacheEnabled: true,
+  incognito: false,
+  //androidLayerType: "software",
+  allowUniversalAccessFromFileURLs: true,
+  contentMode: "mobile",
+  originWhitelist: ["*"],
+  setSupportMultipleWindows: false,
+  allowFileAccess: true,
+  allowFileAccessFromFileURLs: true,
+  // userAgent: "Mozilla/5.0 (Linux; Android 4.1.1; Galaxy Nexus Build/JRO03C) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.166 Mobile Safari/535.19"
+
+} as WebViewProps;
 
 export const normalizeDialogMessage = (options: any) => {
   if (!options) return options;

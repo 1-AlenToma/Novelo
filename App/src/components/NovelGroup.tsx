@@ -82,7 +82,7 @@ export default memo(
         css={
           !vMode
             ? `he-240 mab:10 clearwidth invert`
-            : "flex mab:10 root"
+            : "flex mab:10"
         }>
 
         <View css={`pal:5 clearwidth par:5 row juc:space-between invert ${!vMode ? "pal:0 par:0" : ""}`}>
