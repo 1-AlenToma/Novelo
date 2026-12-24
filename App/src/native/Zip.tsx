@@ -4,28 +4,38 @@ import FileHandler from './FileHandler';
 import { ProgressBar, Text } from 'react-native-short-style';
 import * as React from "react";
 import { newId } from '../Methods';
-import { ZipEventData } from "../Types";
 import EventTrigger from './EventTrigger';
+import { FileEventProgress } from './FileEventProgress';
 
 
 
-export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progress" | "CopyProgress" | "Loading"> {
+export default class FilesZipper extends FileEventProgress<"Zip_Progress" | "CopyProgress"> {
     _files: string[] = [];
     _des: string = "";
     _data: { content: string; path: string }[];
     _name: string = newId() + ".zip";
-    _loading: boolean = false;
     _fullPath?: string;
-    subscribeEvent: { remove: () => void };
+    private subscribeEvent?: { remove: () => void };
     constructor() {
         super();
-
+        this.progressBarKeys = ["CopyProgress", "Zip_Progress"];
         if (!fileTypes.find(x => this._name.toLocaleLowerCase().endsWith(x)))
             this._name += ".zip";
-        this.subscribeEvent = subscribe(({ progress, filePath }) => {
-            this.trigger("Zip_Progress", { progress: progress * 100, color: "red", filePath })
-        });
 
+
+    }
+
+    private bind() {
+        if (!this.subscribeEvent) {
+            this.subscribeEvent = subscribe(({ progress, filePath }) => {
+                this.trigger("Zip_Progress", { progress: progress * 100, color: "red", text: filePath })
+            });
+        }
+    }
+
+    private unBind() {
+        this.subscribeEvent?.remove();
+        this.subscribeEvent = undefined;
     }
 
     beginNew() {
@@ -38,13 +48,10 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
         this._name = value;
     }
 
-    set loading(value: boolean) {
-        this._loading = value;
-        this.trigger("Loading", { loading: value });
-    }
 
     async unzip(path: string, des: string, ...dataFilesNames: string[]) {
         try {
+            this.bind();
             this._files = [];
             this._name = getFileInfo(path).name ?? this._name;
             this._data = [];
@@ -67,7 +74,7 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
                 if (dataFilesNames.find(x => fileInfo.name?.has(x)))
                     this._data.push({ path: file, content: (await handler.read(file)) ?? "" });
 
-                this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", filePath: file });
+                this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", text: file });
             }
 
             await handler.deleteDir();
@@ -75,6 +82,7 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
         } catch (e) {
             console.error(e);
         } finally {
+            this.unBind();
             this.loading = false;
         }
     }
@@ -109,6 +117,7 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
 
     async zipFiles(des: string, root: string, silentMode?: boolean) {
         try {
+            this.bind();
             console.warn("Zipping Files");
             if (!silentMode)
                 this.loading = true;
@@ -126,14 +135,14 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
                 console.info("copy", file, "to", tPath.path(info.filePath ?? ""))
                 await handler.copy(file, tPath.path(info.filePath ?? ""));
                 if (!silentMode)
-                    this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", filePath: file });
+                    this.trigger("CopyProgress", { progress: this._files.length.procent(index), color: "green", text: file });
             }
 
             for (let data of this._data) {
                 index++;
                 await handler.write(data.path, data.content);
                 if (!silentMode)
-                    this.trigger("CopyProgress", { progress: (this._files.length + this._data.length).procent(index), color: "green", filePath: data.path });
+                    this.trigger("CopyProgress", { progress: (this._files.length + this._data.length).procent(index), color: "green", text: data.path });
             }
             this._fullPath = this._des.path(this._name);
             await zip(handler.dir, this._fullPath, { compressionLevel: BEST_COMPRESSION });
@@ -143,17 +152,9 @@ export default class FilesZipper extends EventTrigger<ZipEventData, "Zip_Progres
         } finally {
             if (!silentMode)
                 this.loading = false;
+            this.unBind();
         }
     }
 
-    ProgressBar() {
-        let state = context.zip.value("CopyProgress", "Zip_Progress");
-        let loading = context.zip.value("Loading");
 
-        return (
-            <ProgressBar value={(state?.progress ?? .1) / 100} text={state?.filePath} color={state?.color} >
-                <Text css="fow-bold co-white pal-5 tea-center">{state?.filePath?.safeSplit("/", -1)}</Text>
-            </ProgressBar>
-        )
-    }
 }

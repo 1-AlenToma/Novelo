@@ -7,7 +7,7 @@ import EventTrigger from "./EventTrigger";
 import HttpHandler from "./HttpHandler";
 import { DetailInfo } from "./ParserItems";
 
-export default class DownloadManager extends EventTrigger<IProgress & { parserName?: string }, "Prep" | "Progress"> {
+export default class DownloadManager extends EventTrigger<IProgress, "Prep" | "Progress", "download" | "prepDownload"> {
 
   items: Map<string, number> = new Map();
   prepItems: Map<string, { url: string, parserName: string, protected?: boolean, startFromIndex: number }> = new Map();
@@ -50,7 +50,6 @@ export default class DownloadManager extends EventTrigger<IProgress & { parserNa
     }, [])
 
     return urls;
-
   }
 
   useDownload(parentUrl: string) {

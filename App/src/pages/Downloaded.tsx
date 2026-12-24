@@ -42,11 +42,11 @@ const EpubHandler = ({
     }
   });
 
-  const readProgress = context.epubBuilder.useReadEpub();
+  const readProgress = context.epubBuilder.useProgress("readEpub");
   const loadEpub = async (item: IReadDirItem) => {
     loader.show();
     try {
-      await context.epubBuilder.runToFinishTask(item.path, { type: "ReadProgress", data: [item.path, state.loadedEpubType as any] });
+      await context.epubBuilder.runToFinishTask(item.path, { type: "readEpub", data: [item.path, state.loadedEpubType as any] });
     } catch (e) {
       context.alertDialog.alert(e?.toString() ?? "");
       console.error(e);
@@ -189,7 +189,7 @@ const ItemRender = React.memo(({
   }, books, fileItems)
 
   item = locMemo(() => books.find(x => x.url === item.url) ?? item, books);
-  const epubWriteProgress = context.epubBuilder.useCreateEpub(item.url)
+  const epubWriteProgress = context.epubBuilder.useProgress("createEpub", item.url)
 
   const downloadEpub = locMem(async () => {
     let file = fileItems.find(
@@ -200,7 +200,7 @@ const ItemRender = React.memo(({
       if (path) {
         loader.show();
         try {
-          await context.epubBuilder.addTask(item.url + file.url, { type: "WriteProgress", data: [file, item, path.path] });
+          await context.epubBuilder.addTask(item.url + file.url, { type: "createEpub", data: [file, item, path.path] });
           //await context.epubBuilder.createEpub(file, item, path.path);
         } finally {
           loader.hide();
@@ -247,14 +247,15 @@ const ItemRender = React.memo(({
           ),
           text: "Update",
           onPress: () => {
-            context
-              .downloadManager()
-              .prepDownload(
-                item.url,
-                item.parserName,
-                context.parser.find(item.parserName)?.protected,
-                novelInfo.startFromIndex ?? 0
-              );
+            (async () => {
+              loader.show();
+              await context.downloadManager().addTask(item.url, {
+                type: "download",
+                executeAndForget: true,
+                data: [item.url, item.parserName, novelInfo.startFromIndex ?? 0]
+              });
+              loader.hide();
+            })();
             return true;
           }
         },
@@ -287,11 +288,16 @@ const ItemRender = React.memo(({
                 loader.show();
                 if (answer) {
                   try {
-                    if (novelInfo) {
+
+                    if (item && (novelInfo || __fileName)) {
                       if (item.parserName == "epub" || !item.favorit) {
                         await context.db.deleteBook(item.id);
                       }
-                      await novelInfo.deleteFile();
+
+                      if (novelInfo)
+                        await novelInfo.deleteFile();
+                      else if (__fileName) // broken file 
+                        await context.files.delete(__fileName);
 
                       if (context.player && context.player.novel.url === item.url) {
                         await context.player.stop();
@@ -302,8 +308,6 @@ const ItemRender = React.memo(({
                         context.appSettings.currentNovel = {} as any;
                         await context.appSettings.saveChanges();
                       }
-
-
                     }
                   } catch (e) {
                     console.error(e);
@@ -404,7 +408,7 @@ const ItemRender = React.memo(({
           </TouchableOpacity>
         </View>
       </View>
-    </FoldableItem>
+    </FoldableItem >
   );
 });
 
@@ -423,7 +427,7 @@ export default ({ ...props }: any) => {
   const [books, dataIsLoading, reload] = context
     .db.useQuery(
       "Books",
-      () => context.db.Books.query.where.column(x => x.url).in(fileItems.map(x => x.url)).toList(),
+      () => context.db.Books.query.where.column(x => x.url).in(fileItems.has() ? fileItems.map(x => x.url) : ["asdlkj"]).toList(),
       undefined,
       (_items) => {
         if (books.length <= 0) return true;

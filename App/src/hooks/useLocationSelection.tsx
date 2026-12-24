@@ -32,6 +32,8 @@ export default () => {
                 if (uri && confirm) {
 
                     loader.show();
+                    await methods.sleep(10);
+                    let counter = 0;
                     let fileHandler = new FileHandler(uri.path.path(FilesPath.File), undefined, true);
                     let imageHandler = new ImageCache(uri.path.path(FilesPath.Images))
                     await fileHandler.checkDir();
@@ -42,17 +44,22 @@ export default () => {
                     let total = files.length + images.length;
                     // writing Files
                     for (let i = 0; i < files.length; i++) {
+                        counter++;
                         let file = getFileInfo(files[i].path, context.files.dir);
                         await fileHandler.copy(files[i].path, file.filePath ?? files[i].name);
                         state.progress = total.procent(i);
-
+                        if (counter % 10 == 0)
+                            await methods.sleep(5)
                     }
 
                     // writing Images
                     for (let i = 0; i < images.length; i++) {
+                        counter++;
                         let file = getFileInfo(images[i].path, context.imageCache.dir);
                         await imageHandler.copy(images[i].path, file.filePath ?? images[i].name);
                         state.progress = total.procent(i + files.length);
+                        if (counter % 10 == 0)
+                            await methods.sleep(5)
                     }
 
                     await context.db.commitTransaction();

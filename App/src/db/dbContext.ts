@@ -11,7 +11,7 @@ import {
   TableNames,
   AppSettings
 } from "./";
-import { AppLocalSettings, DownloadOptions, DbcontextSettings, FilesPath, DBName } from "../Types";
+import { AppLocalSettings, DownloadOptions, DbcontextSettings, FilesPath, DBName, IDataBaseBackup } from "../Types";
 import {
   removeProps,
   joinKeys,
@@ -20,7 +20,6 @@ import {
 import { DetailInfo, ZipBook } from "../native";
 import { newId } from "react-native-short-style";
 import FileHandler from "../native/FileHandler";
-import { GoogleDrive } from "../native";
 let db: SQLiteDatabase;
 export default class DbContext extends Database<TableNames> {
   databaseName: DBName = "Novelo.sqlite";
@@ -148,7 +147,7 @@ export default class DbContext extends Database<TableNames> {
   ) => {
     try {
       context.zip.beginNew();
-      let item = {
+      let item: IDataBaseBackup = {
         appSettings: undefined as AppSettings | undefined,
         books: [] as Book[],
         epubs: [] as any[]
@@ -206,7 +205,7 @@ export default class DbContext extends Database<TableNames> {
         "parent_Id",
         "tableName"
       );
-      context.zip.data({ content: await JSON.stringify(item), path: "Novelo_Backup.json" });
+      context.zip.data({ content: JSON.stringify(item), path: "Novelo_Backup.json" });
       if (fileName)
         context.zip.name = fileName;
       await context.zip.zipFiles(folder, context.appSettings.filesDataLocation ?? context.files.DocumentDirectoryPath, slintMode);
@@ -225,7 +224,7 @@ export default class DbContext extends Database<TableNames> {
       index++;
       let p = total.procent(index)
       if (finished) p = 100;
-      context.zip.trigger("CopyProgress", { progress: p, filePath: filePath ?? "Copy content", color: "green" });
+      context.zip.trigger("CopyProgress", { progress: p, text: filePath ?? "Copy content", color: "green" });
       if (index % 30 === 0) await sleep(10);
     };
     try {

@@ -22,15 +22,41 @@ const veryIntensiveTask =
     };
 
 
-    // Epub operation Sync
-    tasks.push(new EventEmitter(.3, async () => {
-      if (context.epubBuilder.dataToProcess.size <= 0)
-        return;
-      while (context.epubBuilder.dataToProcess.size > 0) {
-        let [key, task] = context.epubBuilder.dataToProcess.entries().next().value;
-        await context.epubBuilder.sync(key, task);
-      }
-    }));
+    // tasks operation Sync
+    tasks.push(
+      new EventEmitter(0.3, async () => {
+        const queue = [
+          ...[...context.epubBuilder.dataToProcess.entries()].map(
+            ([key, task]) => ({ manager: context.epubBuilder, key, task })
+          ),
+          ...[...context.downloadManager().dataToProcess.entries()].map(
+            ([key, task]) => ({ manager: context.downloadManager(), key, task })
+          ),
+        ];
+
+        if (queue.length === 0) return;
+
+        while (queue.length > 0) {
+          const next = queue.shift();
+          if (!next) continue;
+
+          const { manager, key, task } = next;
+
+
+
+
+          if (task.executeAndForget) {
+            // Remove from the source Map so the next interval doesn't re-process it
+            manager.dataToProcess.delete(key);
+            // Fire without blocking the rest of the queue
+            void (manager as any).sync(key, task);
+          } else {
+            await (manager as any).sync(key, task);
+          }
+        }
+      })
+    );
+
 
     tasks.push(new EventEmitter(.5, () => {
       const dm = context.downloadManager();

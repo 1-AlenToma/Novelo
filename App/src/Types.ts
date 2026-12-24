@@ -13,7 +13,7 @@ import {
   EpubBuilder
 } from "./native";
 import FileHandler from "./native/FileHandler"
-import { AppSettings, TableNames } from "./db";
+import { AppSettings, Book, TableNames } from "./db";
 import ParserWrapper from "./parsers/ParserWrapper";
 import DownloadManager from "./native/DownloadManager";
 import dbContext from "./db/dbContext";
@@ -48,21 +48,31 @@ export type IProgress = {
   progress?: number;
   text?: string;
   id?: string;
+  parserName?: string;
+  color?: string;
+}
+
+export type IDataBaseBackup = {
+  appSettings: AppSettings;
+  books: Book[];
+  epubs: any[];
 }
 
 
 export type MethodKeys<T> = {
-  [P in keyof T]: T[P] extends (...args: any[]) => any ? P : never;
+  [K in keyof T]: T[K] extends (...args: any[]) => any ? K : never;
 }[keyof T];
 
-export type SyncTask<
-  Ty extends string,
-  T,
-  Fn1 extends MethodKeys<T>
-> = {
-  type: Ty;
-  data: Parameters<T[Fn1] extends (...args: any[]) => any ? T[Fn1] : never>;
-};
+export type MethodParams<T, K extends keyof T> = T[K] extends (...args: infer P) => any ? P : never;
+
+// Restricts valid keys to ONLY those listed in M that are also methods on T
+export type AllowedMethods<T, M extends string> = Extract<MethodKeys<T>, M>;
+
+export type SyncTask = {
+  type: any,
+  data: any[],
+  executeAndForget?: boolean;
+}
 
 
 export const PLAYBACK_START_PRESETS: PlaybackStartPreset[] = [

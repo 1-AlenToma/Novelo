@@ -24,10 +24,11 @@ import { AlertDialog } from "react-native-short-style";
 import { Debugger } from "../JSConstant";
 import MangaDex from "./MangaDex";
 import MangaPill from "./MangaPill";
-const daysToSave = (nr: number = 5) => {
-  if (!context.appSettings.autoUpdateFavoritNovels)
-    return undefined;
-  return nr;
+const daysToSave = (nr?: number) => {
+  if (nr !== undefined)
+    return nr;
+  return undefined;
+  //return nr;
 }
 
 export default class ParserWrapper extends Parser {

@@ -36,9 +36,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
     } else // is a full path
     {
       this.dir = dir;
-
     }
-
     this.root = getFileInfo(this.dir);
   }
 
@@ -287,11 +285,12 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
 
     useEffect(() => {
       const getData = async (
-        op: string,
+        _op: string[],
         fileName?: string,
         fullName?: string,
         fromDisabled?: string
       ) => {
+        const op = _op?.[0];
         timer(async () => {
           console.warn("op", op, fileName, "fullName", fullName)
           if (this.disabled) {

@@ -42,7 +42,6 @@ class AppSettings extends DBInit {
         color?: string;
         appendSelection?: boolean;
     } = {};
-    autoUpdateFavoritNovels?: boolean = false;
     ttsVoiceId: TTSNames = null;
     lastDataBaseCheck?: Date;
     constructor() {
@@ -73,7 +72,6 @@ class AppSettings extends DBInit {
             .column("shadowLength").nullable.number
             .column("filesDataLocation").nullable
             .column("sentenceMargin").nullable.number
-            .column("autoUpdateFavoritNovels").nullable.boolean
             .column("ttsVoiceId").nullable
             .column("firstChunkMode").nullable
             .column("ttsTargetChars").nullable.number

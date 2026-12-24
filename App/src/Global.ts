@@ -702,8 +702,8 @@ String.prototype.path = function (...relative: string[]) {
         });
     if (!url.endsWith("/")) url += "/";
     if (fileTypes.find(x => url.trimEnd("/").endsWith(x)))
-        return url.trimEnd("/")
-    return url.replace(/\/\/+/g, "/");
+        url = url.trimEnd("/")
+    return url.replace(/^\/\/+/, "/").replace(/([^:]\/)\/+/g, "$1");
 };
 
 String.prototype.join = function (this: string, ...relative: String[]) {

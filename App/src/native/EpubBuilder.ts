@@ -12,6 +12,7 @@ import EventTrigger from "./EventTrigger";
 import buildState from "react-smart-state";
 import { useTimer } from "../hooks";
 import { keyBuilder } from "../assets/EpubAssets";
+import { FileEventProgress } from "./FileEventProgress";
 
 /**
  * Escapes special XML characters for safely writing text nodes and attribute values.
@@ -135,66 +136,17 @@ function extractBase64(rawDataUrl: string): string {
   return rawDataUrl;
 }
 
-type EpubSyncTask =
-  | SyncTask<"ReadProgress", EpubBuilder, "readEpub">
-  | SyncTask<"WriteProgress", EpubBuilder, "createEpub">;
-
-export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "WriteProgress" | "DisableWhenInBackground", "readEpub" | "createEpub"> {
+export class EpubBuilder extends FileEventProgress<"ReadProgress" | "WriteProgress" | "DisableWhenInBackground", "readEpub" | "createEpub"> {
   constructor() {
-    super({
-      type: "ReadProgress",
+    super(false, {
+      type: "readEpub",
       toast: "EPUB sync queued. Please wait a moment.",
-      data: "readEpub"
+      data: "ReadProgress"
     }, {
-      type: "WriteProgress",
+      type: "createEpub",
       toast: "Download will begin shortly. Please wait a moment.",
-      data: "createEpub"
+      data: "WriteProgress"
     })
-  }
-
-
-
-  useReadEpub() {
-    const state = buildState({
-      item: undefined as IProgress | undefined
-    }).ignore("item").build();
-    const timer = useTimer(500);
-
-    useEffect(() => {
-      let off = this.use((key, item: IProgress) => {
-        timer.clear();
-        state.item = item;
-        if (item.progress >= 100)
-          timer(() => state.item = undefined);
-      }, "ReadProgress", "DisableWhenInBackground");
-
-      return off;
-    }, []);
-
-    return state.item;
-  }
-
-
-  useCreateEpub(novelUri: string) {
-    const state = buildState({
-      item: undefined as IProgress | undefined
-    }).ignore("item").build();
-    const timer = useTimer(500);
-
-    useEffect(() => {
-      let off = this.use((key, item: IProgress) => {
-        if (item.id == novelUri) {
-          state.item = item;
-          if (item.progress >= 100)
-            timer(() => state.item = undefined);
-
-        }
-      }, "WriteProgress", "DisableWhenInBackground");
-
-      return off;
-    }, []);
-
-    return state.item;
   }
 
   async readEpub(uri: string, epubType: "" | "Unknown" | "Novel" | "Manga") {
@@ -524,7 +476,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
               }
             }
           } catch (e) {
-            console.log("Image error:", e);
+            console.error("Image error:", e);
           }
         }
 
@@ -607,7 +559,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
           message: `File created at ${finalEpubPath}`,
           title: "Epub Download"
         });*/
-      console.log("EPUB saved at:", finalEpubPath);
+      console.info("EPUB saved at:", finalEpubPath);
 
     } catch (e) {
       await fileHandler.deleteDir();

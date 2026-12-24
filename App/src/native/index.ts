@@ -12,6 +12,7 @@ export * from "./EpubBuilder";
 export * from "./TTSManager";
 export * from "./TempCacher";
 export * from "./GoogleDrive";
+export * from "./FileEventProgress";
 
 
 export {

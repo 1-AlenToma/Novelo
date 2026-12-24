@@ -356,7 +356,6 @@ const data: IGlobalState = StateBuilder<GlobalType>(
                 return [
                     ...notification.event,
                     backGroundSubscription,
-                    zip.subscribeEvent,
                     hideSubscription,
                     showSubscription,
                     windowEvent,
