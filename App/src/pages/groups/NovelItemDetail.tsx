@@ -459,7 +459,7 @@ export default ({ ...props }: any) => {
                         title: "Attention",
                         message: <>
                           <Text css="co-red fos-14">{state.novel.name} will start downloading shortly.</Text>
-                          <Text ifTrue={parser.protected} css="fow-bold fos-13">"{"\n\n" + parser.name}" contains protection and it's requires WebView to access its data.{"\n"}Because of this, the download will pause if the app is minimized or runs in the background. Please keep the app open until it finishes.</Text>
+                          <Text ifTrue={parser.protected} css="fow-bold fos-13">{"\n\n"}"{parser.name}" contains protection and it's requires WebView to access its data.{"\n"}Because of this, the download will pause if the app is minimized or runs in the background. Please keep the app open until it finishes.</Text>
                         </>,
                       });
 

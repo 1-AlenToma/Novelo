@@ -184,7 +184,7 @@ class Player {
             continue;
           }
 
-          if (image.src && (image.src?.has(" header") || ["http", "https", "www"].some(x => image.src?.startsWith(x)))) {
+          if (image.src && (image.src?.has(" header") || ["http:", "https:", "www."].some(x => image.src?.startsWith(x)))) {
             imgs.push({ ...image, cn: (await context.parser.current.http.imageUrlToBase64(image.src))?.base64 });
             continue;
           }

@@ -13,28 +13,7 @@
                 "inbuild": false
             },
             {
-                "name": "systemJs",
-                "path": "../WebAssets/system.js"
-            },
-            {
-                "name": "bookJs",
-                "path": "../WebAssets/book.js"
-            },
-            {
-                "name": "bookCss",
-                "path": "../WebAssets/book.css"
-            },
-            {
-                "name": "webCss",
-                "path": "../WebAssets/web.css"
-            },
-            {
-                "name": "webHtml",
-                "path": "../WebAssets/web.html"
-            },
-            {
-                "name": "fontCss",
-                "path": "../WebAssets/font.css"
+                "path": "../WebAssets/*"
             },
             {
                 "path": "../WebAssets/webMessageHandler.js",
@@ -64,38 +43,31 @@
         "globalVar": "AssetsLinkEditor"
     },
     {
-        "output": "./assets/epub.ts",
+        "output": "./assets/EpubAssets.ts",
         "format": "esm",
         "minify": true,
         "indent": 0,
         "compress": true,
         "assets": [
             {
-                "path": "../WebAssets/epub/style.css",
-                "name": "style"
-            },
-            {
-                "path": "../WebAssets/epub/toc.ncx",
-                "type": "html",
-                "name": "toc"
-            },
-            {
-                "path": "../WebAssets/epub/content.opf",
-                "type": "html",
-                "name": "content"
-            },
-            {
-                "path": "../WebAssets/epub/container.xml",
-                "type": "html",
-                "name": "container"
-            },
-            {
-                "path": "../WebAssets/epub/container.xml",
-                "type": "html",
-                "name": "chapter"
+                "path": "../WebAssets/epub/*"
             }
         ],
-        "keys": [],
+        "keys": [
+            "novelType",
+            "cleanedHtml",
+            "title",
+            "tocItems",
+            "identifier",
+            "description",
+            "metaCover",
+            "generatedImages",
+            "novelChapters",
+            "author",
+            "sourceUrl",
+            "date",
+            "genres"
+        ],
         "globalVar": "AssetsLinkEditor"
     }
 ]

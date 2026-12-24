@@ -429,7 +429,7 @@ class HttpServer {
                     };
                 }
             } catch (e) {
-                console.error("HttpServerError", path, e);
+                console.error("HttpServerError", path, paramsJson, e);
                 return { statusCode: 500, body: "", headers: { "Access-Control-Allow-Origin": "*" } };
             }
 

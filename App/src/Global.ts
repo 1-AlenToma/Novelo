@@ -591,7 +591,7 @@ String.prototype.htmlImagesSources = function () {
     let str = this.toString();
     const doc = IDOMParser.parse(`<div>${str}</div>`);
     let elems = [...doc.documentElement.querySelectorAll("img")];
-    return elems.map(x => x.getAttribute("src"));
+    return elems.map(x => x.getAttribute("src")).filter(x => x && x.trim().length > 0);
 };
 
 String.prototype.sSpace = function (total?: number) {

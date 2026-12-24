@@ -23,8 +23,8 @@ export default class EventEmitter<T> {
     } catch (e) {
       console.error("EventEmitter error:", e);
     } finally {
-      this.running = false;
       this.updateNextRun();
+      this.running = false;
     }
   }
 

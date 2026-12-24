@@ -21,6 +21,17 @@ const veryIntensiveTask =
       return date;
     };
 
+
+    // Epub operation Sync
+    tasks.push(new EventEmitter(.3, async () => {
+      if (context.epubBuilder.dataToProcess.size <= 0)
+        return;
+      while (context.epubBuilder.dataToProcess.size > 0) {
+        let [key, task] = context.epubBuilder.dataToProcess.entries().next().value;
+        await context.epubBuilder.sync(key, task);
+      }
+    }));
+
     tasks.push(new EventEmitter(.5, () => {
       const dm = context.downloadManager();
       const keys = [...dm.prepItems.keys()].filter(x => !dm.items.has(x) && dm.prepItems.get(x)?.protected !== true);

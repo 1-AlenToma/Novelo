@@ -41,32 +41,32 @@ const EpubHandler = ({
       loadedEpubType: "Unknown"
     }
   });
-  const timer = useTimer(10);
+
   const readProgress = context.epubBuilder.useReadEpub();
-  const loadEpub = (item: IReadDirItem) => {
+  const loadEpub = async (item: IReadDirItem) => {
     loader.show();
-    timer(async () => {
-      try {
-        await context.epubBuilder.readEpub(item.path, state.loadedEpubType as any);
-      } catch (e) {
-        context.alertDialog.alert(e?.toString() ?? "");
-        console.error(e);
-      } finally {
-        loader.hide();
-      }
-    })
+    try {
+      await context.epubBuilder.runToFinishTask(item.path, { type: "ReadProgress", data: [item.path, state.loadedEpubType as any] });
+    } catch (e) {
+      context.alertDialog.alert(e?.toString() ?? "");
+      console.error(e);
+    } finally {
+      loader.hide();
+    }
+
   };
   const types = ["Unknown", "Novel", "Manga"];
+  const progress = readProgress?.progress;
   return render(
     <>
       <View
-        ifTrue={() => loader.elem ? true : false}
+        ifTrue={progress !== undefined}
         css="absolute clearboth zi:500 clb">
         <View css="clearboth he:80 zi:500 juc:center ali:center absolute le:0 to:40% clb">
           {loader.elem}
-          <ProgressBar css="_abc he-100% bac-red"
-            ifTrue={readProgress?.progress !== undefined && loader.loading}
-            value={(readProgress?.progress ?? 0) / 100}>
+          <ProgressBar css="_abc he-100% bac-red wi-80%"
+            ifTrue={progress !== undefined}
+            value={(progress ?? 0) / 100}>
             <Text css="fos-12 bold co-#FFFFFF">{readProgress?.text}</Text>
           </ProgressBar>
         </View>
@@ -76,9 +76,9 @@ const EpubHandler = ({
         css="wi-90% he-200"
         isVisible={state.loadedEpubPath != undefined}
         disableBlurClick={true}
+        header={<Text css="co-red fow-bold">Please choose how should the epub be treated as</Text>}
         onHide={locMem(() => { state.loadedEpubPath = undefined })}>
-        <Text css="desc co-red fow-bold">Please how should the epub be treated as</Text>
-        <ButtonGroup css="mat-15" selectedIndex={[types.findIndex(x => x == state.loadedEpubType)]} buttons={types} onPress={(x) => {
+        <ButtonGroup selectedIndex={[types.findIndex(x => x == state.loadedEpubType)]} buttons={types} onPress={(x) => {
           state.loadedEpubType = types[x[0]];
           loadEpub({ ...state.loadedEpubPath })
           state.loadedEpubPath = undefined;
@@ -137,11 +137,13 @@ const PrepItem = React.memo(({ item }: { item: string }) => {
 const ItemRender = React.memo(({
   name,
   parserName,
-  url
+  url,
+  __fileName
 }: {
   name: string;
   parserName: string;
   url: string;
+  __fileName?: string;
 }) => {
   if (!name || !parserName || !url) return null;
   const { locMem, locMemo } = useFunc();
@@ -156,7 +158,7 @@ const ItemRender = React.memo(({
     }
   );
   const { fileItems, elem } = context.files.useFile<DetailInfo>("json", x => {
-    return x.has(
+    return x == __fileName || x.has(
       "".fileName(
         item.name,
         item.parserName
@@ -164,7 +166,6 @@ const ItemRender = React.memo(({
     );
   });
   const loader = useLoader(true);
-  const epubDownloadTimer = useTimer(500);
   const downloadProgress = context.downloadManager().useDownload(item.url);
 
   const itemState = buildState(() =>
@@ -198,13 +199,12 @@ const ItemRender = React.memo(({
       const path = await context.browser.pickFolder("Choose where to save the file", ["epub"]);
       if (path) {
         loader.show();
-        epubDownloadTimer(async () => {
-          try {
-            await context.epubBuilder.createEpub(file, item, path.path);
-          } finally {
-            loader.hide();
-          }
-        });
+        try {
+          await context.epubBuilder.addTask(item.url + file.url, { type: "WriteProgress", data: [file, item, path.path] });
+          //await context.epubBuilder.createEpub(file, item, path.path);
+        } finally {
+          loader.hide();
+        }
       }
 
 
@@ -212,7 +212,7 @@ const ItemRender = React.memo(({
   }, books, fileItems)
 
 
-  const novelInfo = locMemo(() => fileItems.find(x => item.url === x.url), fileItems);
+  const novelInfo = locMemo(() => fileItems?.find(x => x.url === item.url || __fileName === x.__fileName), fileItems, item);
   const chapterLength = (novelInfo?.chapters.length ?? 0);
   return (
     <FoldableItem
@@ -287,14 +287,16 @@ const ItemRender = React.memo(({
                 loader.show();
                 if (answer) {
                   try {
-
-                    let file = fileItems.find(x => x.url == item.url);
-
-                    if (file) {
+                    if (novelInfo) {
                       if (item.parserName == "epub" || !item.favorit) {
                         await context.db.deleteBook(item.id);
                       }
-                      await file.deleteFile();
+                      await novelInfo.deleteFile();
+
+                      if (context.player && context.player.novel.url === item.url) {
+                        await context.player.stop();
+                        context.player = undefined;
+                      }
 
                       if (context.appSettings.currentNovel && context.appSettings.currentNovel.url == item.url) {
                         context.appSettings.currentNovel = {} as any;
@@ -350,12 +352,12 @@ const ItemRender = React.memo(({
           text: "Info",
           ifTrue: () => item.parserName != "epub" && item.isOnline?.()
         }
-      ], downloadEpub, item, downloadProgress.value)}>
+      ], downloadEpub, item, downloadProgress.value, fileItems)}>
       <View
         css="clearwidth bor:5 pal:5 he:60 row di:flex juc:flex-start invert">
         {loader.elem ?? elem}
 
-        <ProgressBar css="_abc he-100%" ifTrue={epubWriteProgress?.progress != undefined && loader.loading} value={(epubWriteProgress?.progress ?? 0) / 100}>
+        <ProgressBar css="_abc he-100%" ifTrue={epubWriteProgress?.progress != undefined} value={(epubWriteProgress?.progress ?? 0) / 100}>
           <Text ifTrue={epubWriteProgress?.progress <= 1} css="fos-12 bold co-red">Loading Please wait...</Text>
           <Text ifTrue={epubWriteProgress?.progress > 1} css="fos-12 bold co-#FFFFFF">{epubWriteProgress?.text}</Text>
         </ProgressBar>
@@ -417,7 +419,7 @@ export default ({ ...props }: any) => {
   const { locMem } = useFunc();
 
   const { fileItems, elem } = context.files.useFile<DetailInfo>("json", undefined, "NewDelete");
-  const prepLoading = context.downloadManager().prepLoading();
+  const prepLoading = context.downloadManager().usePrepLoading();
   const [books, dataIsLoading, reload] = context
     .db.useQuery(
       "Books",
@@ -435,19 +437,28 @@ export default ({ ...props }: any) => {
   }, [fileItems]);
 
   const renderItems = React.useMemo(() => {
+    const hasSearch = Boolean(state.text?.has());
+    const fileByUrl = new Map(fileItems?.map((f) => [f.url, f]) ?? []);
     let data: any[] = books?.filter(x => {
-      const file = fileItems.find(x => x.url == x.url);
+      if (!hasSearch)
+        return true;
+      const file = fileByUrl.get(x.url);
       return (
         !state.text.has() ||
         x.name.has(state.text) || x.parserName.has(state.text) ||
         (context.parser.find(x.parserName)?.type ?? "").has(state.text) ||
         file?.type?.has(state.text)
       )
+    }).map(x => {
+      const file = fileByUrl.get(x.url);
+      if (file)
+        (x as any).__fileName = file.__fileName;
+      return x;
     });
     data.push(...prepLoading.filter(x => !data.find(f => f.url == x)));
     return data;
-  }, [books, prepLoading, state.text, fileItems]);
-
+  }, [books, prepLoading, state.text, fileItems]) as any[]
+  //console.warn(renderItems.niceJson("chapters" as any, "image", "novelUpdateRecommendations", "genre", "tags", "commentScript", "clone", "files"))
   return (
     <View css="flex mih:100 invert ali-center">
       <EpubHandler parentState={state} />
@@ -459,13 +470,13 @@ export default ({ ...props }: any) => {
         <ItemList
           style={{ paddingBottom: 20 }}
           items={renderItems}
-          container={locMem(({ item }: { item: Book | string }) => {
+          container={locMem(({ item }: { item: (Book & { __fileName?: string }) | string }) => {
             if (!item || (typeof item == "object" && !item.url))
               return null;
             if (typeof item == "object" && prepLoading.includes(item.url))
               item = item.url;
             if (typeof item == "object") {
-              return (<ItemRender name={item.name} parserName={item.parserName} url={item.url} />)
+              return (<ItemRender name={item.name} parserName={item.parserName} url={item.url} __fileName={item.__fileName} />)
             } else return (<PrepItem item={item} />)
           }, prepLoading)}
           itemCss="clearwidth ali:center juc:center mab:5 overflow bor:5"

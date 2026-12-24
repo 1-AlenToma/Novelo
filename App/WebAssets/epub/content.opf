@@ -1,23 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="BookId">
-  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:title>${escapedTitle}</dc:title>
-    <dc:language>en</dc:language>
-    <dc:identifier id="BookId">${novel.url}</dc:identifier>
-    <dc:description>${escapedDesc}</dc:description>
-    <meta name="noveltype" content="${novel.type}"/>
-    ${cover ? `<meta name="cover" content="cover-image"/>` : ""}
-  </metadata>
-  <manifest>
-    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
-    <item id="style" href="style.css" media-type="text/css"/>
-    ${cover ? `<item id="cover-image" href="images/cover.jpg" media-type="image/jpeg"/>` : ""}
-    ${cover ? `<item id="cover-page" href="chapters/cover.xhtml" media-type="application/xhtml+xml"/>` : ""}
-    ${novelChapters.map((_, index) => `<item id="chapter${index}" href="chapters/${index}.xhtml" media-type="application/xhtml+xml"/>`).join("\n    ")}
-    ${generatedImages.map((imgPath, index) => `<item id="img${index}" href="${imgPath}" media-type="image/jpeg"/>`).join("\n    ")}
-  </manifest>
-  <spine toc="ncx">
-    ${cover ? `<itemref idref="cover-page"/>` : ""}
-    ${novelChapters.map((_, index) => `<itemref idref="chapter${index}"/>`).join("\n    ")}
-  </spine>
+<package xmlns="http://www.idpf.org/2007/opf" xmlns:opf="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="BookId">
+    <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf">
+        <dc:title>--AssetsLinkEditor-keys-title</dc:title>
+        <dc:language>en</dc:language>
+        <dc:identifier id="BookId">--AssetsLinkEditor-keys-identifier</dc:identifier>
+        <dc:description>--AssetsLinkEditor-keys-description</dc:description>
+        <dc:type>--AssetsLinkEditor-keys-novelType</dc:type>
+        <dc:creator opf:role="aut">--AssetsLinkEditor-keys-author</dc:creator>
+        <dc:source>--AssetsLinkEditor-keys-sourceUrl</dc:source>
+        <dc:date opf:event="publication">--AssetsLinkEditor-keys-date</dc:date>
+        <dc:publisher>Novelo</dc:publisher>
+
+        <!-- #each --AssetsLinkEditor-keys-genres -->
+        <dc:subject>$item</dc:subject>
+        <!-- #endeach -->
+
+        <meta name="noveltype" content="--AssetsLinkEditor-keys-novelType" />
+        <!-- #if --AssetsLinkEditor-keys-metaCover -->
+        <meta name="cover" content="cover-image" />
+        <!-- #endif -->
+    </metadata>
+    <manifest>
+        <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml" />
+        <item id="style" href="style.css" media-type="text/css" />
+        <!-- #if --AssetsLinkEditor-keys-metaCover -->
+        <item id="cover-image" href="images/cover.jpg" media-type="image/jpeg" />
+        <item id="cover-page" href="chapters/cover.xhtml" media-type="application/xhtml+xml" />
+        <!-- #endif -->
+        <!-- #each --AssetsLinkEditor-keys-novelChapters -->
+        <item id="chapter$index" href="chapters/$index.xhtml" media-type="application/xhtml+xml" />
+        <!-- #endeach -->
+        <!-- #each --AssetsLinkEditor-keys-generatedImages -->
+        <item id="img$index" href="$item" media-type="image/jpeg" />
+        <!-- #endeach -->
+    </manifest>
+    <spine toc="ncx">
+        <!-- #if --AssetsLinkEditor-keys-metaCover -->
+        <itemref idref="cover-page" />
+        <!-- #endif -->
+        <!-- #each --AssetsLinkEditor-keys-novelChapters -->
+        <itemref idref="chapter$index" />
+        <!-- #endeach -->
+    </spine>
 </package>

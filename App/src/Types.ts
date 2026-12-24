@@ -43,6 +43,28 @@ export type ImageInfo<T extends object> = T & {
   date?: Date
 }
 
+
+export type IProgress = {
+  progress?: number;
+  text?: string;
+  id?: string;
+}
+
+
+export type MethodKeys<T> = {
+  [P in keyof T]: T[P] extends (...args: any[]) => any ? P : never;
+}[keyof T];
+
+export type SyncTask<
+  Ty extends string,
+  T,
+  Fn1 extends MethodKeys<T>
+> = {
+  type: Ty;
+  data: Parameters<T[Fn1] extends (...args: any[]) => any ? T[Fn1] : never>;
+};
+
+
 export const PLAYBACK_START_PRESETS: PlaybackStartPreset[] = [
   {
     id: 'instant',
@@ -186,6 +208,7 @@ export const FilesPath = {
 
 export type NovelFile = {
   fileName: string,
+  src?: string;
   type: string,
   content: string
 }

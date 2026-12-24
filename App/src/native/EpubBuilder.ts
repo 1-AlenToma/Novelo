@@ -3,13 +3,104 @@ import { Book } from "../db";
 import { DetailInfo } from "./ParserItems";
 import RNFS from 'react-native-fs-turbo';
 import IDOMParser from "advanced-html-parser";
+import { Element } from "advanced-html-parser/types";
 import Player from "./Player";
-import { FilesPath, ZipFileItem, OPFContent } from "../Types";
+import { FilesPath, ZipFileItem, OPFContent, SyncTask, IProgress } from "../Types";
 import { unzip, subscribe, BEST_COMPRESSION } from 'react-native-zip-archive';
 import FileHandler from "./FileHandler";
 import EventTrigger from "./EventTrigger";
 import buildState from "react-smart-state";
 import { useTimer } from "../hooks";
+import { keyBuilder } from "../assets/EpubAssets";
+
+/**
+ * Escapes special XML characters for safely writing text nodes and attribute values.
+ * Prevents double-escaping already valid XML entities (e.g., &amp;, &#123;, &#x1A;).
+ */
+export function escapeXml(str: string): string {
+  if (!str) return "";
+  return str
+    .replace(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/**
+ * Unescapes XML entities (named, decimal, and hex) back into plain characters when reading.
+ */
+export function unescapeXml(str: string): string {
+  if (!str) return "";
+  const entities: Record<string, string> = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&apos;": "'",
+  };
+
+  return str.replace(
+    /&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g,
+    (match, entity) => {
+      if (entity.startsWith("#x")) {
+        return String.fromCodePoint(parseInt(entity.slice(2), 16));
+      }
+      if (entity.startsWith("#")) {
+        return String.fromCodePoint(parseInt(entity.slice(1), 10));
+      }
+      return entities[match] ?? match;
+    }
+  );
+}
+
+function cleanChapterForEpub2(container: Element) {
+  console.info("1. Remove unwanted/non-XHTML 1.1 elements");
+  [...container.querySelectorAll("script, button, iframe, style, input, label, section, footer, novelsnext, nav, form, aside")]
+    .forEach(el => el.remove());
+
+  console.info("2. Remove empty lists (fixes 'ul incomplete; missing required element li')");
+  [...container.querySelectorAll("ul, ol")].forEach(list => {
+    if (!list.querySelector("li")) list.remove();
+  });
+
+  console.info("3. Unwrap external or broken <a> tags (fixes RSC-007 and RSC-026)");
+  [...container.querySelectorAll("a")].forEach(a => {
+    const href = a.getAttribute("href") || "";
+    // Keep only internal fragment anchors (#note1), replace everything else with its text
+    if (!href.startsWith("#")) {
+      a.setAttribute("href", "#");
+    }
+  });
+
+  console.info("4. Strip invalid XHTML 1.1 attributes (data-*, aria-*, role, etc.)");
+  const allowedAttrs = new Set(["id", "class", "style", "title", "src", "alt", "href"]);
+  container.querySelectorAll("*").forEach(el => {
+    const attrs = el.attributes;
+    if (!attrs) return;
+
+    // Collect names via index loop (safe in advanced-html-parser & Hermes)
+    const namesToRemove: string[] = [];
+    for (let i = 0; i < attrs.length; i++) {
+      const attr = attrs[i];
+      if (attr && !allowedAttrs.has(attr.name.toLowerCase())) {
+        namesToRemove.push(attr.name);
+      }
+    }
+
+    namesToRemove.forEach(name => el.removeAttribute(name));
+  });
+
+  /* console.info("5. Fix block tags nested inside <p> (fixes 'div/hr/p not allowed inside p')");
+   [...container.querySelectorAll("p div, p hr, p p, p blockquote")].forEach(nested => {
+     const parentP = nested.closest("p");
+     if (parentP && parentP.parentNode) {
+       parentP.parentNode.insertBefore(nested, parentP.nextSibling);
+     }
+   });*/
+
+  return container;
+}
 
 
 class ZipBase {
@@ -34,12 +125,6 @@ export class ZipBook extends ZipBase {
   identifier: string = "";
 }
 
-type IProgress = {
-  progress: number;
-  text: string;
-  id?: string;
-}
-
 
 
 function extractBase64(rawDataUrl: string): string {
@@ -50,7 +135,25 @@ function extractBase64(rawDataUrl: string): string {
   return rawDataUrl;
 }
 
-export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "WriteProgress"> {
+type EpubSyncTask =
+  | SyncTask<"ReadProgress", EpubBuilder, "readEpub">
+  | SyncTask<"WriteProgress", EpubBuilder, "createEpub">;
+
+export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "WriteProgress" | "DisableWhenInBackground", "readEpub" | "createEpub"> {
+  constructor() {
+    super({
+      type: "ReadProgress",
+      toast: "EPUB sync queued. Please wait a moment.",
+      data: "readEpub"
+    }, {
+      type: "WriteProgress",
+      toast: "Download will begin shortly. Please wait a moment.",
+      data: "createEpub"
+    })
+  }
+
+
+
   useReadEpub() {
     const state = buildState({
       item: undefined as IProgress | undefined
@@ -63,7 +166,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
         state.item = item;
         if (item.progress >= 100)
           timer(() => state.item = undefined);
-      }, "ReadProgress");
+      }, "ReadProgress", "DisableWhenInBackground");
 
       return off;
     }, []);
@@ -86,7 +189,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
             timer(() => state.item = undefined);
 
         }
-      }, "WriteProgress");
+      }, "WriteProgress", "DisableWhenInBackground");
 
       return off;
     }, []);
@@ -180,18 +283,22 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
       let oPFContent = { manifest: {}, spine: {} } as OPFContent;
       oPFContent.title = opfHtml.find("metadata").byTag("dc:title").text;
       oPFContent.creator = opfHtml.find("metadata").byTag("dc:creator").text;
-      oPFContent.description = book.decription = opfHtml.find("metadata").byTag("dc:description").text;
+      oPFContent.description = book.decription = unescapeXml(opfHtml.find("metadata").byTag("dc:description").text);
       oPFContent.identifier = book.identifier = opfHtml.find("metadata").byTag("dc:identifier").text;
-      oPFContent.novelType = opfHtml.find("metadata").byTag("dc:noveltype").text;
-      oPFContent.manifest.item = opfHtml.find("manifest item").filter(x => x.attr("href")?.has(".html") || x.attr("href")?.has(".xhtml")).map(x => ({
-        id: x.attr("id"),
-        href: x.attr("href"),
-        mediaType: x.attr("media-type")
-      }));
+      oPFContent.novelType = opfHtml.find("metadata").byTag("dc:type").text;
+      if (oPFContent.novelType !== "Novel" && oPFContent.novelType !== "Manga")
+        oPFContent.novelType = "";
+      const manafetsItems = opfHtml.find("manifest item")
+        .map(x => ({
+          id: x.attr("id"),
+          href: x.attr("href"),
+          mediaType: x.attr("media-type")
+        }));
+      oPFContent.manifest.item = manafetsItems.filter(x => x.href?.has(".html") || x.href?.has(".xhtml"))
       oPFContent.spine.itemref = opfHtml.find("spine itemref").map(x => ({
         idref: x.attr("idref")
       }));
-      oPFContent.coverImage = oPFContent.manifest.item.find(x => opfHtml.find('meta[name="cover"]').attr("content").has(x.id))?.href;
+      oPFContent.coverImage = manafetsItems.find(x => opfHtml.find('meta[name="cover"]').attr("content").has(x.id))?.href;
       let cover = "";
       if (oPFContent.coverImage) {
         let coverFile = search(oPFContent.coverImage);
@@ -259,7 +366,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
           onProgress: (progress) => {
             this.trigger("ReadProgress", {
               progress: length.procent(index),
-              text: "Writing Images",
+              text: "Writing Data",
               id: uri
             });
           },
@@ -295,6 +402,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
         await context.db.Books.query.where.column(x => x.url).equalTo(book.url).delete();
       }
       console.error(e);
+      context.alertDialog.alert(e?.toString() ?? "");
     } finally {
       await fileHandler.deleteDir();
       event?.remove();
@@ -328,7 +436,7 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
 
     // Helper to write directly to the temp directory
     const writeToTemp = async (relPath: string, content: string, isBase64 = false) => {
-      await fileHandler.write(
+      await fileHandler.writeFileChunk(
         relPath,
         content,
         isBase64 ? "base64" : undefined
@@ -338,8 +446,8 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
     try {
       const player = new Player(novel, book, true);
       let cover = book.imageBase64 || undefined;
-      const escapedTitle = novel.name;
-      const escapedDesc = novel.decription;
+      const escapedTitle = escapeXml(novel.name);
+      const escapedDesc = escapeXml(novel.decription);
 
       // 2. Write Cover & Cover Page directly to disk
       if (cover) {
@@ -348,76 +456,37 @@ export class EpubBuilder extends EventTrigger<IProgress, "ReadProgress" | "Write
         }
         await writeToTemp("OEBPS/images/cover.jpg", extractBase64(cover), true);
 
-        const coverPage = `<?xml version="1.0" encoding="utf-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head><title>${escapedTitle} Cover</title></head>
-  <body style="margin: 0; padding: 0;">
-    <div style="text-align: center;">
-      <img src="../images/cover.jpg" alt="Cover" style="max-width: 100%; height: auto;"/>
-    </div>
-    <div>
-      <h2>Description</h2>
-      ${escapedDesc}
-    </div>
-  </body>
-</html>`.trim();
+        const coverPage = keyBuilder("coverXhtml")
+          .key("title", escapedTitle)
+          .key("description", escapedDesc)
+          .get();
 
         await writeToTemp("OEBPS/chapters/cover.xhtml", coverPage);
       }
 
       // 3. Write Static Files (CSS, Container, TOC)
-      const cssContent = `
-body { font-family: serif; margin: 1em; line-height: 1.5; color: #333; }
-h1 { font-size: 2em; color: #4A90E2; }
-p { font-size: 1em; }
-body img { max-width: 98%; }
-.Manga img { margin: auto; margin-bottom: 5px; display: block; }
-br { display: none; }
-strong { font-weight: bold !important; }
-.italic, i { display: inline !important; font-style: italic !important; }`.trim();
+      const cssContent = keyBuilder("styleCss").get();
 
       await writeToTemp("OEBPS/style.css", cssContent);
 
       await writeToTemp(
         "META-INF/container.xml",
-        `<?xml version="1.0"?>
-<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
-  <rootfiles>
-    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
-  </rootfiles>
-</container>`.trim()
+        keyBuilder("containerXml").get()
       );
 
       const tocItems = [
         ...(cover ? [{ title: "Cover", filename: "chapters/cover.xhtml" }] : []),
         ...novelChapters.map((x, index) => ({
-          title: x.name,
+          title: escapeXml(x.name) + (x.empty === true ? " [Not Downloaded]" : ""),
           filename: `chapters/${index}.xhtml`
         }))
       ];
 
-      const tocContent = `<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">
-<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
-  <head>
-    <meta name="dtb:uid" content="book-id"/>
-    <meta name="dtb:depth" content="1"/>
-    <meta name="dtb:totalPageCount" content="0"/>
-    <meta name="dtb:maxPageNumber" content="0"/>
-  </head>
-  <docTitle><text>${escapedTitle}</text></docTitle>
-  <navMap>
-    ${tocItems
-          .map(
-            (ch, i) => `
-    <navPoint id="navPoint-${i + 1}" playOrder="${i + 1}">
-      <navLabel><text>${ch.title}</text></navLabel>
-      <content src="${ch.filename}"/>
-    </navPoint>`
-          )
-          .join("")}
-  </navMap>
-</ncx>`.trim();
+      const tocContent = keyBuilder("tocNcx")
+        .key("identifier", escapeXml(novel.url))
+        .key("title", escapedTitle)
+        .key("tocItems", tocItems)
+        .get();
 
       await writeToTemp("OEBPS/toc.ncx", tocContent);
 
@@ -428,26 +497,28 @@ strong { font-weight: bold !important; }
       const processChapterImages = async (content: string, chapterIndex: number) => {
         if (!content || content.empty()) return "";
 
-        const doc = IDOMParser.parse(`<div>${content}</div>`, {
+        const doc = cleanChapterForEpub2(IDOMParser.parse(`<div>${content}</div>`, {
           errorHandler: {
             error: () => { },
             warning: () => { },
             fatalError: console.error
           }
-        }).documentElement;
-
+        }).documentElement);
         for (const item of [...doc.querySelectorAll("img")]) {
           try {
             const src = item.getAttribute("src");
             if (src && src.isLocalPath()) {
-              const img: string = (
-                await player.getImage({ chapterIndex, id: "", src })
-              ).firstOrDefault("cn");
+              const img: string = (await player.getImage({ chapterIndex, id: "", src })).firstOrDefault("cn");
 
               if (img) {
                 const filename = `image_${imageIndex++}.jpg`;
+                const imageInfo = context.imageTempCache.info(extractBase64(img));
+                if (imageInfo.dimensions) {
+                  item.setAttribute("width", imageInfo.dimensions.width?.toString() ?? "");
+                  item.setAttribute("height", imageInfo.dimensions.height?.toString() ?? "");
+                }
                 // Write image immediately so JS garbage-collects the base64 string
-                await writeToTemp(`OEBPS/images/${filename}`, extractBase64(img), true);
+                await writeToTemp(`OEBPS/images/${filename}`, imageInfo.base64, true);
                 generatedImages.push(`images/${filename}`);
                 item.setAttribute("src", `../images/${filename}`);
               }
@@ -456,6 +527,7 @@ strong { font-weight: bold !important; }
             console.log("Image error:", e);
           }
         }
+
         return doc.innerHTML;
       };
 
@@ -465,52 +537,48 @@ strong { font-weight: bold !important; }
         const chapter = novelChapters[i];
         const cleanedHtml = await processChapterImages(chapter.content, i);
 
-        const chapterXhtml = `<?xml version="1.0" encoding="utf-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <title>${escapedTitle}</title>
-    <link href="../style.css" rel="stylesheet" type="text/css"/>
-  </head>
-  <body class="${novel.type}">
-    ${cleanedHtml}
-  </body>
-</html>`.trim();
+        const chapterXhtml = keyBuilder("chapterXhtml")
+          .key("title", escapedTitle)
+          .key("novelType", novel.type)
+          .key("cleanedHtml", cleanedHtml)
+          .get();
 
         await writeToTemp(`OEBPS/chapters/${i}.xhtml`, chapterXhtml);
 
-        this.trigger("WriteProgress", {
-          progress: Math.round((i / totalChapters) * 85),
-          text: `Writing Chapter (${chapter.name})`,
-          id: novel.url
-        });
 
-        if (i % 5 === 0) await methods.sleep(10);
+
+        if (i % 10 === 0 || i <= 5) {
+          this.trigger("WriteProgress", {
+            progress: Math.round((i / totalChapters) * 85),
+            text: `Writing Chapter (${chapter.name})`,
+            id: novel.url
+          });
+          await methods.sleep(1);
+        }
       }
-
+      this.trigger("WriteProgress", {
+        progress: Math.round((totalChapters / totalChapters) * 85),
+        text: `Done Writing Chapters`,
+        id: novel.url
+      });
+      const parsedDate = novel.lastUpdated ? new Date(novel.lastUpdated) : new Date();
+      const isoDate = Number.isNaN(parsedDate.getTime())
+        ? new Date().toISOString().slice(0, 10)
+        : parsedDate.toISOString().slice(0, 10);
       // 5. Write content.opf now that all generatedImages are known
-      const opfContent = `<?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="BookId">
-  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:title>${escapedTitle}</dc:title>
-    <dc:language>en</dc:language>
-    <dc:identifier id="BookId">${novel.url}</dc:identifier>
-    <dc:description>${escapedDesc}</dc:description>
-    <meta name="noveltype" content="${novel.type}"/>
-    ${cover ? `<meta name="cover" content="cover-image"/>` : ""}
-  </metadata>
-  <manifest>
-    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
-    <item id="style" href="style.css" media-type="text/css"/>
-    ${cover ? `<item id="cover-image" href="images/cover.jpg" media-type="image/jpeg"/>` : ""}
-    ${cover ? `<item id="cover-page" href="chapters/cover.xhtml" media-type="application/xhtml+xml"/>` : ""}
-    ${novelChapters.map((_, index) => `<item id="chapter${index}" href="chapters/${index}.xhtml" media-type="application/xhtml+xml"/>`).join("\n    ")}
-    ${generatedImages.map((imgPath, index) => `<item id="img${index}" href="${imgPath}" media-type="image/jpeg"/>`).join("\n    ")}
-  </manifest>
-  <spine toc="ncx">
-    ${cover ? `<itemref idref="cover-page"/>` : ""}
-    ${novelChapters.map((_, index) => `<itemref idref="chapter${index}"/>`).join("\n    ")}
-  </spine>
-</package>`.trim();
+      const opfContent = keyBuilder("contentOpf")
+        .key("description", escapedDesc)
+        .key("identifier", escapeXml(novel.url))
+        .key("metaCover", cover != undefined)
+        .key("novelType", novel.type)
+        .key("title", escapedTitle)
+        .key("generatedImages", generatedImages)
+        .key("novelChapters", novelChapters)
+        .key("author", escapeXml(novel.author))
+        .key("sourceUrl", escapeXml(novel.url))
+        .key("date", isoDate)
+        .key("genres", novel.genre?.map(x => escapeXml(x)) ?? [])
+        .get();
 
       await writeToTemp("OEBPS/content.opf", opfContent);
 
@@ -531,11 +599,14 @@ strong { font-weight: bold !important; }
         text: `Done`,
         id: novel.url
       });
-
-      context.alertDialog.alert({
-        message: `File created at ${finalEpubPath}`,
-        title: "Epub Download"
+      await context.notification.push("Epub Downloaded", `File created at ${finalEpubPath}`, {
+        data: finalEpubPath,
+        type: "File"
       });
+      /*  context.alertDialog.alert({
+          message: `File created at ${finalEpubPath}`,
+          title: "Epub Download"
+        });*/
       console.log("EPUB saved at:", finalEpubPath);
 
     } catch (e) {

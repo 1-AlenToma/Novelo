@@ -5,6 +5,13 @@ body {
     color: #333;
 }
 
+.chapter-epub-container {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+
 h1 {
     font-size: 2em;
     color: #4A90E2;

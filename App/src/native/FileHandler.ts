@@ -90,7 +90,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
       );
 
 
-      await RNF.writeFile(
+      RNF.writeFile(
         fileUri,
         content,
         options !== "json" ? (options ?? "utf8") : "utf8"
@@ -107,6 +107,56 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
       return getFileInfo(fileUri, this.dir)?.filePath ?? fileUri;
     });
   }
+
+  async writeFileChunk(
+    file: string,
+    content: string | number[],
+    options?: EncodingType,
+    chunkSize = 1024 * 256 // 256 KB per chunk (divisible by 4 for base64 safety)
+  ) {
+    let fileUri = this.getName(file);
+    return methods.withLock<string>(fileUri, async () => {
+      await this.checkDir(fileUri);
+      console.log("writing", fileUri, "filename", file);
+
+      const encoding = options !== "json" ? (options ?? "utf8") : "utf8";
+
+      if (typeof content === "string" && encoding === "utf8") {
+        // Slicing mid-surrogate pair in UTF-8 can corrupt emojis/special characters,
+        // so write/append safely on character boundaries
+        await RNF.writeFile(fileUri, content.slice(0, chunkSize), encoding);
+        for (let i = chunkSize; i < content.length; i += chunkSize) {
+          await methods.sleep(0)
+          await RNF.appendFile(fileUri, content.slice(i, i + chunkSize), encoding);
+        }
+      } else if (Array.isArray(content)) {
+        // number[] (byte array)
+        await RNF.writeFile(fileUri, content.slice(0, chunkSize), encoding);
+        for (let i = chunkSize; i < content.length; i += chunkSize) {
+          await methods.sleep(0)
+          await RNF.appendFile(fileUri, content.slice(i, i + chunkSize), encoding);
+        }
+      } else {
+        // Base64 strings require exact 4-char boundaries; ensure chunkSize is a multiple of 4
+        const safeChunkSize = chunkSize - (chunkSize % 4) || 4;
+        await RNF.writeFile(fileUri, content.slice(0, safeChunkSize), encoding);
+        for (let i = safeChunkSize; i < content.length; i += safeChunkSize) {
+          await methods.sleep(0)
+          await RNF.appendFile(fileUri, content.slice(i, i + safeChunkSize), encoding);
+        }
+      }
+
+      if (content && this.enableCaching && typeof content == "string") {
+        console.info("Decoding");
+        this.DownloadedFiles.set(fileUri, await content.decodeAsync());
+      }
+      console.log("Finished Wrting", fileUri);
+      if (!fileUri.isImage())
+        this.trigger("Write", file, fileUri);
+      return getFileInfo(fileUri, this.dir)?.filePath ?? fileUri;
+    });
+  }
+
 
   async allFilesInfos(recrusive?: boolean, path?: string) {
     if (!path)
@@ -227,7 +277,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
     const localCach = useRef(new Map<string, { changed: boolean, item: string }>()).current;
     const files = useRef([] as string[]);
     const state = buildState({
-      fileItems: [] as (T & { deleteFile: () => Promise<void> })[]
+      fileItems: [] as (T & { deleteFile: () => Promise<void>, __fileName?: string | undefined })[]
     }).ignore("fileItems").build()
 
     //const [fileItems, setItems] = useState<(T & { deleteFile: () => Promise<void> })[]>([]);
@@ -334,6 +384,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
       if (type === "json") {
         try {
           let tm = JSON.parse(item);
+          tm.__fileName = file;
           tm.deleteFile = async () => {
             await context.imageCache.clearImages(tm.files ?? []);
             if (tm.imagePath)

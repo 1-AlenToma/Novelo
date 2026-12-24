@@ -358,8 +358,8 @@ const newId = () => {
 };
 
 const sleep = (minMs: number, maxMs?: number) => {
-  maxMs = maxMs ?? minMs + 10;
-  const delay = Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
+
+  const delay = maxMs == undefined ? minMs : Math.floor(Math.random() * (maxMs - minMs + 1)) + minMs;
   return new Promise((resolve) => setTimeout(resolve, delay));
 };
 

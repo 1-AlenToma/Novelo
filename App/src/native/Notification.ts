@@ -8,10 +8,11 @@ import { SchedulableTriggerInputTypes } from 'expo-notifications';
 
 Notifications.setNotificationHandler({
     handleNotification: async () => ({
-        shouldShowAlert: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true
-    }as any),
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true, // or false
+        shouldSetBadge: false, // or true (iOS only)
+    } as any),
 });
 
 async function registerForPushNotificationsAsync() {
@@ -45,13 +46,13 @@ async function registerForPushNotificationsAsync() {
             if (!projectId) {
                 throw new Error('Project ID not found');
             }
-            token = (await Notifications.getExpoPushTokenAsync({projectId,})).data;
+            token = (await Notifications.getExpoPushTokenAsync({ projectId, })).data;
             console.log(token);
         } catch (e) {
             token = `${e}`;
         }
     } else {
-      //  alert('Must use physical device for Push Notifications');
+        //  alert('Must use physical device for Push Notifications');
     }
 
     return token;
@@ -107,7 +108,7 @@ export default class Notification {
                 body: body,
                 data: data,
             },
-            trigger: { seconds: 1, type: SchedulableTriggerInputTypes.CALENDAR },
+            trigger: null,
         });
     }
 

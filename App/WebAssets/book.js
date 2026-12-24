@@ -325,13 +325,13 @@ const loadImages = async (view, option) => {
                     imgContainer.style.minHeight = imgContainer.style.height = imgHeight + "px";
                 img.replaceWith(imgContainer);
                 imgContainer.appendChild(img);
-                img.setAttribute("onload", "this.parentNode.classList.add('loaded'); this.classList.add('loaded')");
+                img.setAttribute("onload", "this.parentNode.classList.add('loaded'); this.classList.add('loaded');");
                 if (!iBase64Data) {
-                    img.setAttribute("onerror", "this.parentNode.classList.add('error')");
+                    img.setAttribute("onerror", "this.parentNode.classList.add('error');");
                     const btnRetry = document.createElement("div");
                     btnRetry.className = "retry";
                     btnRetry.innerHTML = "Retry";
-                    btnRetry.setAttribute("onclick", "window.imageRetry(event, this)");
+                    btnRetry.setAttribute("onclick", "window.imageRetry(event, this);");
                     imgContainer.appendChild(btnRetry);
                 }
             }
@@ -342,52 +342,73 @@ const loadImages = async (view, option) => {
 
 
 const getImageInfos = async (images) => {
-    // Filter out empty or Base64 data URIs
-    images.forEach(setId);
-    const validUrls = [
-        ...new Set(
-            images
-                .map((x) => ({
-                    src: encodeURIComponent(x.getAttribute("src") ?? ""),
-                    id: x.getAttribute("id")
-                }))
-                .filter((x) => x.src && !x.src.startsWith("data:"))
-        ),
-    ];
+    const endpoint = document.body.getAttribute("imagesizeaddress");
+    if (!endpoint || !images?.length) return images;
 
+    images.forEach(setId);
+
+    // 1. Filter valid remote URLs BEFORE encoding, and deduplicate by 'src'
+    const uniqueUrlMap = new Map();
+
+    for (const img of images) {
+        const hasDimensions = img.getAttribute("width")?.trim() && img.getAttribute("height")?.trim();
+        if (hasDimensions) continue;
+
+        const rawSrc = img.getAttribute("src")?.trim() ?? "";
+        if (!rawSrc || rawSrc.startsWith("data:")) continue;
+
+        // Deduplicate by rawSrc so identical images are only fetched once
+        if (!uniqueUrlMap.has(rawSrc)) {
+            uniqueUrlMap.set(rawSrc, {
+                src: encodeURIComponent(rawSrc),
+                id: img.getAttribute("id"),
+            });
+        }
+    }
+
+    const validUrls = Array.from(uniqueUrlMap.values());
     if (validUrls.length === 0) return images;
 
     try {
-        const res = await fetch(document.body.getAttribute("imagesizeaddress"), {
+        const res = await fetch(endpoint, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            }, // Good practice for Nitro JSON parsing
-            body: JSON.stringify({
-                srcS: validUrls
-            }),
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ srcS: validUrls }),
         });
 
         if (!res.ok) return images;
 
         const results = await res.json();
-        for (let item of results) {
-            if (!item.width || !item.height) continue;
+        if (!Array.isArray(results)) return images;
 
-            const matchingImgs = images.filter((x) => x.getAttribute("id") === item.id);
-            for (let img of matchingImgs) {
-                img.setAttribute("width", item.width);
-                img.setAttribute("height", item.height);
-                // Ensures responsive scaling while preserving exact aspect ratio
-                img.style.aspectRatio = `${item.width} / ${item.height}`;
+        for (const item of results) {
+            if (!item?.width || !item?.height) continue;
+
+            // Match by id (or rawSrc if your backend returns item.src)
+            const matchingImgs = images.filter(
+                (x) => x.getAttribute("id") === item.id || x.getAttribute("src")?.trim() === item.rawSrc
+            );
+
+            for (const img of matchingImgs) {
+                img.setAttribute("width", String(item.width));
+                img.setAttribute("height", String(item.height));
+                //  img.style.aspectRatio = `${item.width} / ${item.height}`;
             }
         }
     } catch (e) {
-       
+        console.warn("Failed to fetch image dimensions:", e);
     }
+
+    images.forEach(img => {
+        let width = img.getAttribute("width");
+        let height = img.getAttribute("height");
+        if (width?.trim() && height?.trim())
+            img.style.aspectRatio = `${width} / ${height}`;
+    });
 
     return images;
 };
+
 
 
 

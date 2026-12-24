@@ -1,13 +1,13 @@
 import { PrimitiveObject } from "react-smart-state";
 import { newId, sleep } from "../Methods";
-import { NovelFile } from "../Types";
+import { IProgress, NovelFile } from "../Types";
 import { Book } from "../db";
 import ParserWrapper from "../parsers/ParserWrapper";
 import EventTrigger from "./EventTrigger";
 import HttpHandler from "./HttpHandler";
 import { DetailInfo } from "./ParserItems";
 
-export default class DownloadManager extends EventTrigger<any, "Prep" | "Progress"> {
+export default class DownloadManager extends EventTrigger<IProgress & { parserName?: string }, "Prep" | "Progress"> {
 
   items: Map<string, number> = new Map();
   prepItems: Map<string, { url: string, parserName: string, protected?: boolean, startFromIndex: number }> = new Map();
@@ -17,13 +17,20 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
     if (this.prepItems.has(url)) {
       this.prepItems.delete(url);
       // if (context.appState.inBackground)
-      this.trigger("Prep", url)
+      this.trigger("Prep", {
+        id: url,
+        text: name
+      })
     }
 
     if (context.appState.inBackground)
       return;
 
-    this.trigger("Progress", url, progress)
+    this.trigger("Progress", {
+      id: url,
+      progress: progress,
+      text: name
+    })
 
   }
 
@@ -33,16 +40,12 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
     return this;
   }
 
-  prepLoading() {
+  usePrepLoading() {
     const [urls, setUrls] = useState<string[]>([]);
     useEffect(() => {
-      return this.use((op, url: string) => {
+      return this.use((op, arg: IProgress) => {
         const keys = [...this.prepItems.keys()].filter(x => !this.items.has(x));
         setUrls(() => keys);
-        if (keys.length !== urls.length || keys.some(x => !urls.includes(x)) || urls.some(x => !keys.includes(x))) {
-          console.warn(keys)
-
-        }
       }, "Prep")
     }, [])
 
@@ -57,13 +60,13 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
         state.value = -1;
     }, "appState.inBackground")
     useEffect(() => {
-      const getData = (op, url: string, progress?: any) => {
+      const getData = (op, arg: IProgress) => {
         try {
-          if (!url.has(parentUrl)) {
+          if (!arg.id || !arg.id.has(parentUrl)) {
             // console.warn("url not found", url, parentUrl)
             return;
           }
-          let item = this.items.get(url);
+          let item = this.items.get(arg.id);
           if (item === undefined) {
             let items = [...this.prepItems.values()];
             items.forEach(x => {
@@ -85,7 +88,7 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
       let off = this.use(getData, "Progress");
 
       if (state.value == -1)
-        getData("", parentUrl);
+        getData("", { id: parentUrl });
       return off;
     }, []);
 
@@ -96,7 +99,7 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
     // 1. Filter out null/empty values and deduplicate URLs
     const images = [
       ...new Set(
-        html.htmlImagesSources().filter((x): x is string => Boolean(x))
+        html.htmlImagesSources()
       ),
     ];
 
@@ -108,13 +111,18 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
 
       try {
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
-          const src = await parser.http.imageUrlToBase64(img);
+          const src = await parser.http.imageUrlToBase64(img.decodeURIComponentSafe());
 
           if (src && src.base64) {
+            const isBase64 = img.isBase64String();
+            let fileName = !isBase64 ? img.decodeURIComponentSafe() : newId();
+            if (fileName?.has(" header"))
+              fileName = fileName.substring(0, fileName.indexOf(" header")).trim();
             htmlImages.push({
               type: "Image",
+              src: isBase64 ? undefined : img,
               content: src.base64,
-              fileName: img.cleanFileName(),
+              fileName: `${fileName.cleanFileName()}.jpg`,
             });
 
             // Sleep only if there are more images left to download
@@ -124,9 +132,11 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
             break;
           } else if (src && src.isNetwork?.() && attempt < maxRetries) {
             // Exponential backoff: 10s, 20s, etc. instead of an infinite loop
+            console.warn("downloadImages network Error")
             await sleep(10000 * attempt);
           } else {
             // Non-network error (e.g., 404 Not Found) or max retries reached
+            //   console.warn("downloadImages network Error 404 Not Found")
             break;
           }
         }
@@ -143,7 +153,10 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
     this.prepItems.set(url, { url, parserName, protected: _protected, startFromIndex });
     if (_protected)
       this.download(url, parserName, startFromIndex);
-    this.trigger("Prep", url, parserName);
+    this.trigger("Prep", {
+      id: url,
+      parserName
+    });
   }
 
   async download(
@@ -223,17 +236,30 @@ export default class DownloadManager extends EventTrigger<any, "Prep" | "Progres
           tries = 0; // reset it as it is not a network issue
           ch.content = cn;
           let images: NovelFile[] = [];
-          if (cn && !cn.empty() && savedItem.type && savedItem.type.isManga()) {
+          if (cn && !cn.empty() && savedItem?.type?.isManga()) {
             savedItem.imagePath = folderValidName(savedItem.name);
-            images = await this.downloadImages(cn, parser);
-            savedItem.files = [...savedItem.files, ...images.map(x => {
-              let src = getFileInfoFromUrl(x.fileName);
-              if (ch?.content)
-                ch.content = ch.content.replace(new RegExp(x.fileName.escapeRegExp(), "gim"), src);
-              if (savedItem.imagePath)
-                x.fileName = savedItem.imagePath.path(chapterIndex, src).trimEnd("/")
-              return x;
-            })]
+            const images = (await this.downloadImages(cn, parser)) ?? [];
+
+            const processedImages = images.map(img => {
+              const src = img.fileName;
+              const target = img.src ?? img.fileName;
+
+              if (ch?.content && target) {
+                // Removed 'i' flag to prevent accidental case-insensitive matches on paths
+                const pattern = new RegExp(target.escapeRegExp(), "gm");
+                console.info("replacing ", target, "with", src)
+                ch.content = ch.content.replace(pattern, src);
+                console.info("valid src path", target);
+              }
+
+              const updatedFileName = savedItem.imagePath
+                ? savedItem.imagePath.path(chapterIndex, src).trimEnd("/")
+                : img.fileName;
+
+              return { ...img, fileName: updatedFileName };
+            });
+
+            savedItem.files.push(...processedImages);
           }
 
           if (savedChapter == undefined)
