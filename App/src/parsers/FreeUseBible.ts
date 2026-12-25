@@ -58,7 +58,7 @@ export default class FreeUseBible extends Parser {
     private getCoverUrl(t: any): string {
         const shortCode = (t.shortName || t.id || "BIBLE").toUpperCase();
         const label = encodeURIComponent(`HOLY BIBLE%5Cn${shortCode}`);
-        return `https://placehold.co/129x192@3x/000000/FFF/png?text=${label}\n&font=lora`;
+        return `https://placehold.co/129x192@3x/000000/FFF/png?text=${label}&font=lora`;
     }
 
     async search(options: SearchDetail) {
