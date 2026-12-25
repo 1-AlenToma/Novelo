@@ -268,7 +268,7 @@ String.prototype.isManga = function () {
 }
 
 String.prototype.cleanFileName = function (this: string) {
-    return this.toString().replace(/[&=\\/.:"'{}\[\],|?*%#<>_\-’]+/gi, "");
+    return this.toString().replace(/[\r\n\s&=\\/.:"'{}\[\],|?*%#<>_\-’]+/gi, "");
 }
 
 String.prototype.fileName = function (name: string, parserName: string, ext?: string) {
@@ -619,7 +619,6 @@ String.prototype.safeSplit = function (c: string, index: number) {
     if (index === -1) return (ar.lastOrDefault() ?? "") as string;
     return ar[index] ?? "";
 };
-let styleShortKeys = [];
 
 String.prototype.css = function (id?: string) {
     let styleText = String(this).toString();
@@ -650,10 +649,21 @@ String.prototype.empty = function () {
     return str === null || str.match(/^ *$/) !== null;
 };
 
+const nativeTrimEnd = String.prototype.trimEnd;
+
 String.prototype.trimEnd = function (...items) {
-    let str = this.toString().trim();
+    // 1. Preserve exact native behavior when called with no arguments
+    if (items.length === 0 && nativeTrimEnd) {
+        return nativeTrimEnd.call(this);
+    }
+
+    // 2. Otherwise, trim your custom trailing characters/strings
+    let str = this.trim().toString();
     items.forEach(x => {
-        while (str.endsWith(x)) str = str.substring(0, str.length - 1);
+        if (!x) return; // Prevent infinite loop if "" is passed
+        while (str.endsWith(x)) {
+            str = str.substring(0, str.length - x.length);
+        }
     });
 
     return str;
@@ -694,16 +704,24 @@ String.prototype.query = function (item: any) {
 
 String.prototype.path = function (...relative: string[]) {
     let url = this.toString().trim();
+    const isFile = (u) => fileTypes.some(ext => u.trimEnd("/").toLowerCase().endsWith(ext));
     relative
-        .filter(x => x != undefined && x !== null && x.has())
+        .filter(x => x != undefined && x !== null && x.length > 0)
         .map(x => x.toString())
         .forEach(x => {
-            url = `${url.trimEnd("/")}/${x.trimStr("/")}`;
+            if (!isFile(url)) {
+                const xs = x.split("/").filter((a, i) => a.trim());
+                if (url.trimEnd("/").safeSplit("/", -1) === xs[0])
+                    x = xs.slice(1).join("/");
+
+                url = `${url.trimEnd("/")}/${x.trimStr("/")}`;
+            }
         });
     if (!url.endsWith("/")) url += "/";
-    if (fileTypes.find(x => url.trimEnd("/").endsWith(x)))
-        url = url.trimEnd("/")
-    return url.replace(/^\/\/+/, "/").replace(/([^:]\/)\/+/g, "$1");
+    if (isFile(url)) url = url.trimEnd("/")
+    return url
+        .replace(/^\/\/+/, "/")
+        .replace(/([a-z]+:\/\/)|\/\/+/gi, (match, protocol) => protocol || "/");
 };
 
 String.prototype.join = function (this: string, ...relative: String[]) {

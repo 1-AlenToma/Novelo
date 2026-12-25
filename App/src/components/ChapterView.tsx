@@ -2,9 +2,10 @@ import useLoader from "./Loader";
 import * as React from "react";
 import { View, Text, VirtualScroller, ProgressBar, Icon, useTimer, ReadyView } from "react-native-short-style/mems";
 import { Book, Chapter } from "../db";
-import { DetailInfo, ChapterInfo } from "../native";
+import { DetailInfo, ChapterInfo, Value } from "../native";
 import { SingleTouchableOpacity } from "./SingleTouchableOpacity";
 import ItemList from "./ItemList";
+
 export const ChapterView = React.memo(({
   book,
   current,
@@ -21,7 +22,8 @@ export const ChapterView = React.memo(({
   let state = buildState(() =>
   ({
     index: { page: 0, index: 0 },
-    currentPage: 0
+    currentPage: 0,
+    selectedGrouping: undefined as number | undefined
   })).build();
   const size = 100;
   const loader = useLoader(true, "Loading Chapter");
@@ -34,6 +36,17 @@ export const ChapterView = React.memo(({
     return chapters.slice(start, start + size);
   }, novel?.chapters.length)
 
+  const chapterNameGrouping = React.useMemo(() => {
+    const chapters = novel?.chapters;
+    if (!Array.isArray(chapters) || chapters.length === 0 || !novel.groupChapterByName) return [];
+    return chapters.reduce((a, v) => {
+      if (!a.some(x => x.text == v.name.replace(/\d+/g, "").trim()))
+        a.push(Value.n().set("text", v.name.replace(/\d+/g, "").trim(), "value", v))
+      return a;
+    }, [] as Value[]);
+
+
+  }, [novel?.chapters?.length])
 
   const chArray = React.useMemo(() => {
     const chapters = novel?.chapters;
@@ -65,13 +78,9 @@ export const ChapterView = React.memo(({
     return arr.hasReadContent;
   }, chArray, getChapterItems);
 
-
-  useEffect(() => {
-    loader.show();
-
+  const selectedChapter = locMem((url: string) => {
     const chapters = novel?.chapters ?? [];
-    const flatIndex = chapters.findIndex(x => x.url === current);
-
+    const flatIndex = chapters.findIndex(x => x.url === url);
     if (flatIndex !== -1) {
       const page = Math.floor(flatIndex / size);
       const index = flatIndex % size;
@@ -79,9 +88,17 @@ export const ChapterView = React.memo(({
       state.batch(() => {
         state.index = { page, index };
         state.currentPage = page;
+        if (chapterNameGrouping.length > 0) {
+          state.selectedGrouping = chapterNameGrouping.findIndex(x => x.text == chapters[flatIndex].name.replace(/\d+/g, "").trim())
+        }
       });
     }
+  }, current, chArray)
 
+
+  useEffect(() => {
+    loader.show();
+    selectedChapter(current);
     loader.hide();
   }, [current]);
 
@@ -100,7 +117,10 @@ export const ChapterView = React.memo(({
             selectedIndex={state.currentPage}
             items={chArray}
             onPress={locMem(item => {
-              state.currentPage = item.index;
+              state.batch(() => {
+                state.selectedGrouping = undefined
+                state.currentPage = item.index;
+              })
             })}
             container={locMem(({ item, index }) => {
               return (
@@ -127,6 +147,33 @@ export const ChapterView = React.memo(({
                 </View>
               )
             }, hasReadContent)}
+            itemCss="pa-5 bobw-1 boc-gray invert wi-115 he-50"
+          />
+        </View>
+        <View
+          ifTrue={chapterNameGrouping.length > 1}
+          css="clearwidth he:50 mat:10 botw-1 boc-#ccc">
+          <ItemList
+            items={chapterNameGrouping}
+            updater={locMem([state.selectedGrouping], state.selectedGrouping)}
+            selectedIndex={state.selectedGrouping}
+            onPress={locMem(item => {
+              const chapter = item.value as ChapterInfo;
+              selectedChapter(chapter.url)
+              //state.currentPage = chArray.find(x => x.items.some(s => s.url == chapter.url)).index;
+            }, selectedChapter)}
+            container={locMem(({ item, index }) => {
+              return (
+                <View
+                  css={`row di:flex ali:center bor:5 listButton invert ${state.selectedGrouping === index ? " selectedRow pal:5 par:5" : ""}`}>
+                  <Text
+                    css="desc fos:15 wi-100% tea-center">
+                    {item.text}
+                  </Text>
+
+                </View>
+              )
+            }, state.selectedGrouping)}
             itemCss="pa-5 bobw-1 boc-gray invert wi-115 he-50"
           />
         </View>

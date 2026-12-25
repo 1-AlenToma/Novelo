@@ -23,6 +23,19 @@
             scroll-behavior: smooth;
         }
 
+        sup.verse-num {
+            font-size: 0.7em;
+            font-weight: 700;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.45em;
+            margin-right: 0.15em;
+            opacity: 0.70;
+            user-select: none;
+        }
+
+
         div {
             display: block;
             unicode-bidi: isolate;

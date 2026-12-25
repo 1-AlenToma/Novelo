@@ -53,7 +53,7 @@ export function buildChunksFromArray(
 
   for (let i = startIndex; i < rawText.length; i++) {
     // Collapse any internal newlines inside a paragraph so it stays 1 item = 1 index
-    const line = (rawText[i] ?? "").replace(/\s+/g, " ").trim();
+    const line = (rawText[i] ?? "").replace(/\s+/g, " ").replace(/\{Bible_Vers_(\d+)\}/g, "").trim()
 
     // Skip empty items in rawText without shifting `i` for later items
     if (!line) continue;

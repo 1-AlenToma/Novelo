@@ -24,6 +24,7 @@ import { AlertDialog } from "react-native-short-style";
 import { Debugger } from "../JSConstant";
 import MangaDex from "./MangaDex";
 import MangaPill from "./MangaPill";
+import FreeUseBible from "./FreeUseBible";
 const daysToSave = (nr?: number) => {
   if (nr !== undefined)
     return nr;
@@ -78,7 +79,8 @@ export default class ParserWrapper extends Parser {
   }
 
   static getAllParsers(parserName?: string) {
-    let prs = [ReadNovelFull,
+    let prs = [
+      ReadNovelFull,
       NovelFullCom,
       NovelFull,
       RizzFables,
@@ -87,7 +89,8 @@ export default class ParserWrapper extends Parser {
       GogoAnime,
       WTRLabCom,
       MangaDex,
-      MangaPill
+      MangaPill,
+      FreeUseBible
     ].map(
       x => new ParserWrapper(new (x as any)())
     );
@@ -157,6 +160,8 @@ export default class ParserWrapper extends Parser {
       const type = novel.type ?? this.type ?? "Novel";
       if (Debugger.disableInfo)
         return novel;
+      if (this.infoGeneratorName == "none")
+        return null;
       switch (this.infoGeneratorName ?? "NovelUpdate") {
         case "NovelUpdate":
           novel = await this.novelUpdate.search(item);

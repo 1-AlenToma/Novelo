@@ -225,6 +225,7 @@ const trySplit = function (htmlString) {
 }
 
 const cleanHtml = (html) => {
+    html = html.replace(/\{Bible_Vers_(\d+)\}/g, "<sup class='verse-num'><b>$1</b></sup>");
     const item = document.createElement("div");
     item.innerHTML = html;
     item.querySelectorAll("script,style,iframe, input, button, select").forEach(x => x.remove());
@@ -372,8 +373,12 @@ const getImageInfos = async (images) => {
     try {
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ srcS: validUrls }),
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                srcS: validUrls
+            }),
         });
 
         if (!res.ok) return images;

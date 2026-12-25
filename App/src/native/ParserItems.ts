@@ -2,7 +2,7 @@ import { public_m } from "../Methods";
 import HttpHandler from "./HttpHandler";
 import { GenericType, ISize, NovelFile, OmitType } from "../Types"
 
-class ChapterInfo extends GenericType { 
+class ChapterInfo extends GenericType {
   name: string = "";
   url: string = "";
   parserName: string = "";
@@ -46,6 +46,7 @@ class DetailInfo extends LightInfo {
   chapters: ChapterInfo[] = [];
   lastUpdated: string = "";
   commentScript: CommentScript = new CommentScript();
+  groupChapterByName?: boolean;
   startFromIndex?: number; // only used when downloading the novel 
 }
 
@@ -96,7 +97,7 @@ abstract class NovelInfo {
   ): Promise<DetailInfo>;
 }
 
-export type InfoGeneratorName = "" | "NovelUpdate" | "MyAnimeList" | "AnimePlanet";
+export type InfoGeneratorName = "" | "NovelUpdate" | "MyAnimeList" | "AnimePlanet" | "none";
 
 class ParserDetail extends OmitType(SearchDetail, "text", "page") {
   searchCombination: SearchCombination[] = [];
