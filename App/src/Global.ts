@@ -42,6 +42,7 @@ declare global {
     var test: (name: string) => TestRunner;
     var folderValidName: (name: string) => string;
     var useFunc: typeof useLocalMemo;
+    var cleanPath: (str: string) => string;
     interface Date {
         getMinDiff: (date?: Date) => number;
         getSecoundDiff: () => number;
@@ -719,9 +720,8 @@ String.prototype.path = function (...relative: string[]) {
         });
     if (!url.endsWith("/")) url += "/";
     if (isFile(url)) url = url.trimEnd("/")
-    return url
-        .replace(/^\/\/+/, "/")
-        .replace(/([a-z]+:\/\/)|\/\/+/gi, (match, protocol) => protocol || "/");
+    return cleanPath(url)
+
 };
 
 String.prototype.join = function (this: string, ...relative: String[]) {
@@ -829,6 +829,7 @@ global.getFileName = (file: string, dir?: string) => {
 }
 
 global.useFunc = useLocalMemo;
+global.cleanPath = (url) => url?.replace(/^\/\/+/, "/").replace(/([a-z]+:\/\/)|\/\/+/gi, (match, protocol) => protocol || "/");
 const GlobalContext = require("./GlobalContext").default;
 global.context = GlobalContext;
 global.htmlContext = HtmlContext;

@@ -190,7 +190,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
     for (let dir of dirs.filter(x => x.isDirectory)) {
       files = [...files, ...(await this.allFiles(dir.path))]
     }
-    files = [...files, ...dirs.filter(x => x.isFile).map(x => x.path)]
+    files = [...files, ...dirs.filter(x => x.isFile).map(x => cleanPath(x.path))]
     return files;
   }
 
