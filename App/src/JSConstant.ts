@@ -4,7 +4,7 @@ import { keyBuilder, get } from "./assets/WebAssets";
 export const Debugger = {
     disableInfo: false && __DEV__,  // disable info generation for parsers
     parserTestMode: false && __DEV__, // load only the parser tester in app start
-    parserDebugger: true && __DEV__, //make it so that the parsers data wont be cashed and will be reloaded on every request
+    parserDebugger: false && __DEV__, //make it so that the parsers data wont be cashed and will be reloaded on every request
 }
 
 export const getSystemJS = (settings?: any, methods?: string, ...args: any[]) => {
