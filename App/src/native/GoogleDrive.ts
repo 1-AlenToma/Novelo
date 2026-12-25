@@ -108,14 +108,14 @@ export class GoogleDrive {
         const accessToken = await this.getDriveAccessToken();
         if (!accessToken) return false;
 
-        const cleanPath = localZipPath.replace(/^file:\/\//, "");
-        if (!RNFS.exists(cleanPath)) {
-            console.error("Local backup zip does not exist:", cleanPath);
+        const FilecleanPath = localZipPath.replace(/^file:\/\//, "");
+        if (!RNFS.exists(FilecleanPath)) {
+            console.error("Local backup zip does not exist:", FilecleanPath);
             return false;
         }
 
         try {
-            const stat = RNFS.stat(cleanPath);
+            const stat = RNFS.stat(FilecleanPath);
             const totalSize = Number(stat.size);
             if (totalSize === 0) {
                 throw new Error("Backup zip file is empty (0 bytes).");
@@ -157,7 +157,7 @@ export class GoogleDrive {
             let offset = 0;
             while (offset < totalSize) {
                 const length = Math.min(CHUNK_SIZE, totalSize - offset);
-                const base64Chunk = await RNFS.read(cleanPath, length, offset, "base64");
+                const base64Chunk = await RNFS.read(FilecleanPath, length, offset, "base64");
                 const binaryChunk = this.base64ToUint8Array(base64Chunk);
 
                 const endByte = offset + binaryChunk.byteLength - 1;
