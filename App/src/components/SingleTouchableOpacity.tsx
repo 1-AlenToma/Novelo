@@ -1,4 +1,4 @@
-import { TouchableOpacity, useTimer, StyledProps } from "react-native-short-style/mems";
+import { TouchableOpacity, useTimer, StyledProps } from "react-native-short-style";
 import { TouchableOpacityProps } from "react-native";
 import useLoader from "./Loader";
 import React from "react";

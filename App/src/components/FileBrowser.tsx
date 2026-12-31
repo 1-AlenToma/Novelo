@@ -100,7 +100,7 @@ const FileBrowser = (
 
     return (
         <View css="flex:1 mat:1 pa:5 invert">
-            <ActionSheet size={200} css="wi-90%" isVisible={state.selectedPath != undefined && selectionType === "Folder"} onHide={() => state.selectedPath = undefined}>
+            <ActionSheet size={200} dragHandler="All" css="wi-90%" isVisible={state.selectedPath != undefined && selectionType === "Folder"} onHide={() => state.selectedPath = undefined}>
                 <View css="flex invert">
                     <TouchableOpacity css="listButton pal:5 fld-row" onPress={deleteItem} ifTrue={() => state.selectedPath != undefined && selectionType === "Folder"}>
                         <Icon type="MaterialIcons" css="invertco" name="folder-delete" />

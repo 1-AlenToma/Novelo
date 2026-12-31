@@ -13,7 +13,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { AppStack } from "./pages";
 import { useFonts } from "./hooks";
 
-import { NestedStyleSheet, ThemeContainer } from "react-native-short-style";
+import { NestedStyleSheet, ThemeContainer, CreateView, ProgressBar } from "react-native-short-style";
 import GlobalFileBrowse from "./components/GlobalFileBrowse";
 import CStyle from "./components/CStyle";
 import { Platform, Text } from "react-native";
@@ -23,7 +23,7 @@ import httpServer from './native/HttpServer';
 import ParserTester from './components/ParserTester';
 import { Debugger } from './JSConstant';
 
-
+const addedIcons = {};
 let colors = NestedStyleSheet.create({
     lightco: "co-#15181f",
     lightbg: "bac-#ffffff",
@@ -32,15 +32,17 @@ let colors = NestedStyleSheet.create({
 
     darkco: "co-#ffffff",
     darkbg: "bac-#15181f",
+    "ProgressBar": "he-40 op-0.7-!important",
 
     dark: "darkco darkbg",
-    ActionSheet: "maw-95% le-2.5% bac-transparent!important",
+    ActionSheet: "maw-95% le-2.5% bac-transparent !important",
     "ActionSheet>View>View:eq(1)": "mat-20-!important",
     _sliderThump: "_abc to:-35 le:-15 fos-sm bor:5 fow:bold bow:1 boc:#CCC miw:50 pat:2 pab:2 tea:center zi:100 invert",
 
     "ActionSheet>View, ActionSheet >View >View": "invert",
-    FormItem: "invert mah-100",
-    "FormItem View, FormItem Text": "invert",
+    FormItem: "mah-100 wi-100%",
+    "_formItemCenterLeft": "juc-flex-end!important",
+    "FormItem, FormItem View, FormItem Text": "invert",
     "DropdownList > View > Text ,DropdownList > View View > Icon": "invertco",
     "DropDownListItems, DropDownListItem": "invert",
     "DropdownList View Icon": "invertco",
@@ -48,8 +50,10 @@ let colors = NestedStyleSheet.create({
     "invert> *": "bac-transparent",
     "invert Text, invert > Icon": "invertco",
     "_toast * TouchableOpacity Icon": "bac-transparent fos-15 co-red !important",
+    "_toast _abc > TouchableOpacity": "bac-transparent wi-20 !important",
     "collabseItem > TouchableOpacity": "invert he-40 !important",
     "collabseItem > TouchableOpacity > AnimatedView": "wi-40 !important",
+    "_modal _modalClose": "ri--20-!important"
 })
 
 const lightTheme = NestedStyleSheet.create({
@@ -76,7 +80,7 @@ const darkTheme = NestedStyleSheet.create({
     invert: "invertco invertbac",
     invertco: "lightco",
     invertbac: "lightbg",
-    "invert> Icon": "darkco",
+    "invert > Icon": "darkco",
     ...colors,
 });
 
@@ -115,6 +119,7 @@ const App = () => {
     const loader = useLoader(true);
     useEffect(() => {
         let itemToRemove: any[] = [];
+
         (async () => {
             try {
                 loader.show();
@@ -152,7 +157,17 @@ const App = () => {
 
     return (
         <ThemeContainer
-            icons={icons}
+            icons={(props) => {
+                if (!icons[props.type]) {
+                    console.error("Icon", props.type, "notFound")
+                    throw "Icon not found"
+                }
+                const TypeIcon = icons[props.type];
+                TypeIcon.displayName = TypeIcon.displayName ?? props.type;
+                // CreateView is important so it could handle css, ifTrue and other lib props etc if you ever want to use it 
+                const ICON = addedIcons[props.type] ? addedIcons[props.type] : (addedIcons[props.type] = CreateView(TypeIcon, "Icon"));
+                return <ICON {...props} />
+            }}
             themes={[lightTheme, darkTheme]}
             defaultTheme={CStyle}
             selectedIndex={context.selectedThemeIndex}>

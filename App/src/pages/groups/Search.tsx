@@ -43,6 +43,7 @@ const ActionItem = ({
       ifTrue={items.items?.has() ?? false}
       css="mih:50 pa:10 pat:15 invert">
       <ActionSheetButton
+        dragHandler="All"
         size="70%"
         title={keyName.displayName()}
         css={"invert"}

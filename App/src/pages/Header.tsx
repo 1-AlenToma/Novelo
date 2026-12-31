@@ -176,6 +176,7 @@ export default ({
               }} />
             </SingleTouchableOpacity>
             <ActionSheetButton
+              dragHandler="All"
               ifTrue={(inputEnabled && !onInputChange && context.parser.all.length > 1) == true}
               css="mal:10 bac-transparent"
               size="60%"

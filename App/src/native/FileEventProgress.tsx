@@ -58,7 +58,7 @@ export class FileEventProgress<K extends EventTriggerKey = EventTriggerKey, M ex
 
         return (
             <View
-                css={x => x.joinLeft("he:30 clearwidth zi:99999 clb").joinRight(css)}
+                css={x => x.joinLeft("he:50 clearwidth zi:99999 clb").joinRight(css)}
                 ifTrue={this.loading === true && state.value?.progress !== undefined}
             >
                 <ProgressBar

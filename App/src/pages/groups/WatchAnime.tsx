@@ -137,6 +137,7 @@ const WatchAnime = (props: any) => {
                         {
                             text: (
                                 <ActionSheetButton
+                                    dragHandler="All"
                                     ready={false}
                                     title="Chapters"
                                     size="95%"

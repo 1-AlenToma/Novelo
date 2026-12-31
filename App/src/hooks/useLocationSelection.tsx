@@ -82,7 +82,7 @@ export default () => {
 
 
     let elem = (<>
-        <TouchableOpacity onPress={browse} css="settingButton borderTop">
+        <TouchableOpacity onPress={browse} css="settingButton borderTop invert">
             <Icon
                 type="MaterialCommunityIcons"
                 name="folder"

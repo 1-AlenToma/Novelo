@@ -150,6 +150,7 @@ export default ({ ...props }: any) => {
       />
       {loader.elem}
       <TabBar
+        useReanimated={true}
         header={locMem({
           style: "invert",
           textStyle: "invert",
@@ -312,6 +313,7 @@ export default ({ ...props }: any) => {
                       {(state.novel.status || "").has("Completed") ? "Completed" : "Updated"}
                     </Text>
                     <ActionSheetButton
+                      dragHandler="All"
                       ready={false}
                       refItem={chapterRef}
                       btn={locMem(
@@ -431,7 +433,7 @@ export default ({ ...props }: any) => {
                   name="download"
                   css="mar:0 invert"
                 />
-                <ActionSheet size={"80%"} isVisible={state.downloadSheetView} onHide={locMem(() => state.downloadSheetView = false)}>
+                <ActionSheet dragHandler="All" size={"80%"} isVisible={state.downloadSheetView} onHide={locMem(() => state.downloadSheetView = false)}>
                   <Text css="header invert fow-bold">Start Downloading from (Chapter)</Text>
                   {state.downloadSheetView ? <ChapterView
                     ignoreChapterValidation={true}

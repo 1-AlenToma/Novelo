@@ -82,7 +82,7 @@ const ItemRender = React.memo(({
   return (
     <>
 
-      <ActionSheet size={"80%"} speed={100} css="invert" isVisible={state.showChapter} onHide={locMem(() => state.showChapter = false)}>
+      <ActionSheet  dragHandler="All" size={"80%"} speed={100} css="invert" isVisible={state.showChapter} onHide={locMem(() => state.showChapter = false)}>
         {state.showChapter ? <ChapterView
           ignoreChapterValidation={true}
           book={item}
@@ -310,6 +310,7 @@ export default ({ ...props }: any) => {
                   style={memKey("CollabseStyle" + indx, { maxHeight: 55 + Math.max(Math.min(screenHeight, x.data.length * 60), 60), padding: 0, marginBottom: 10 }, screenHeight, x.data.length)}
                   icon={locMemo(() => <Icon type="AntDesign" name='book' size={20} />)}
                   text={x.title}
+                  headerStyle={"invert"}
                   key={x.title + indx}
                   defaultActive={x.active}
                   lazyLoading={true}

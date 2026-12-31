@@ -6,7 +6,7 @@ import { GlobalType } from "../Types";
 import { getValueByPath, NestedKeyOf } from "react-smart-state";
 import { JSX } from "react";
 
-export const DropDownLocalList = ({ items, visible, selectedValue, css, size, render, onSelect, enableSearch, globalContextKeys }: {
+export const DropDownLocalList = ({ items, visible, selectedValue, css, size, render, onSelect, title, enableSearch, globalContextKeys }: {
     items: DropdownItem[],
     visible?: boolean,
     selectedValue?: any,
@@ -16,6 +16,7 @@ export const DropDownLocalList = ({ items, visible, selectedValue, css, size, re
     render?: (item: DropdownItem) => JSX.Element,
     enableSearch?: ((text: string) => DropdownItem[]) | boolean,
     globalContextKeys?: NestedKeyOf<GlobalType>[]
+    title?: React.ReactNode;
 }) => {
     const state = buildState(() =>
     ({
@@ -44,6 +45,7 @@ export const DropDownLocalList = ({ items, visible, selectedValue, css, size, re
             <Text css="maw-80%">{selectedItem?.label}</Text>
             <Icon name="chevron-down-circle-sharp" css={"_abc ri-5 invert"} type="Ionicons" size={20} />
             <Modal
+                header={<Text ifTrue={title != undefined} css="fos:12 co:red invertco header">{context.browser.data?.desc} {title}</Text>}
                 css={`he-${size ?? 200} pab-15`}
                 isVisible={state.visible}
                 addCloser={true}
@@ -69,6 +71,7 @@ export const DropDownLocalList = ({ items, visible, selectedValue, css, size, re
                         />
                     </View>
                     <ItemList
+
                         updater={values}
                         vMode={true}
                         items={state.items}

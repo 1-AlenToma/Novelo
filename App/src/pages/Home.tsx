@@ -51,6 +51,7 @@ const CurrentItem = ({
   return (
     <>
       <ActionSheet
+        dragHandler="All"
         onHide={locMem(() => state.visible = (false))}
         isVisible={state.visible}
         size={300}>

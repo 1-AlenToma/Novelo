@@ -79,7 +79,7 @@ export default NestedStyleSheet.create({
 
   "button>Icon": "desc fos:30 co:red mar:5",
 
-  "button>Text": "desc fos:14",
+  "button>Text": "desc fos:14 invertco",
 
   borderBottom: "bobw:1 bobc:#ccc",
 

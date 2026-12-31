@@ -426,6 +426,7 @@ const Controller = ({ state, ...props }: any) => {
         {
           text: (
             <ActionSheetButton
+              dragHandler="All"
               ready={false}
               title="Chapters"
               size="80%"
@@ -455,6 +456,7 @@ const Controller = ({ state, ...props }: any) => {
         {
           text: () => (
             <ActionSheetButton
+              dragHandler="All"
               ready={true}
               controller="ActionSheet"
               addCloser={true}
@@ -1022,7 +1024,7 @@ const InternalWeb = ({ state, ...props }: any) => {
             Clipboard.setString(item.selection);
           } else if (item.text === "Define") {
             context.player.menuOptions.define = `https://www.google.com/search?q=define%3A${item.selection.replace(/ /g, "+")}&sca_esv=ae00ca4afbc9d4da&sxsrf=ACQVn09Tncl4Kw9jpIkzEAaZtuZjWgKj5Q%3A1708602991908&ei=bzbXZcP_Ns2mwPAPpd2WiAU&oq=define%3Asystem&gs_lp=EhNtb2JpbGUtZ3dzLXdpei1zZXJwIg1kZWZpbmU6c3lzdGVtSI9sUM4IWI5ocAJ4AZABAZgB4QGgAfMSqgEGMjAuNC4xuAEDyAEA-AEBqAIPwgIKEAAYRxjWBBiwA8ICDRAAGIAEGIoFGEMYsAPCAhMQLhiABBiKBRhDGMcBGNEDGLADwgIKECMYgAQYigUYJ8ICCBAAGIAEGMsBwgIHECMY6gIYJ8ICBBAjGCfCAgoQABiABBiKBRhDwgIUEC4YgAQYigUYsQMYgwEYxwEYrwHCAgsQABiABBixAxiDAcICCBAAGIAEGLEDwgIOEC4YgAQYxwEYrwEYjgXCAg4QLhiABBiKBRixAxiDAcICCBAuGIAEGLEDwgIFEAAYgATCAgQQABgDwgIHEAAYgAQYCogGAZAGEQ&sclient=mobile-gws-wiz-serp`;
-          } else if (item.text === "Edit" ) {
+          } else if (item.text === "Edit") {
             context.player.menuOptions.textEdit = {
               edit: item.selection,
               bgColor: undefined,

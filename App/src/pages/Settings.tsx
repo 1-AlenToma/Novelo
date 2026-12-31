@@ -110,11 +110,11 @@ export default (props: any) => {
       <context.zip.ProgressBar />
       {loader.elem}
       <ScrollView css="mah-100%">
-        <View css="flex clb ma-5 pab-300">
+        <View css="flex clb ma-5 pab-300 invert">
           <View
-            css="mih:99% ali:center bor:5 overflow invert">
+            css="mih:99% ali:center bor:5 overflow">
 
-            <View css="he:30% juc:center ali:center">
+            <View css="he:30% juc:center ali:center bac-transparent">
               <Image
                 url={require("../assets/ic_launcher_round.png")}
                 css="mat:2.5 clearwidth bor:2 miw:100 mih:100"
@@ -129,17 +129,15 @@ export default (props: any) => {
                 css="invertco"
               />
               <DropDownLocalList
+                title={"Select Theme"}
                 selectedValue={context.selectedThemeIndex}
                 css="invert wi-90%"
                 size={130}
                 items={[{ label: "Light", value: 0, }, { label: "Dark", value: 1 }]}
-
                 render={item => {
                   return (
                     <View
-                      css={`
-                     ali:center bac:transparent pal:10 bor:5 flex row juc:space-between mih:24 clb
-                  `}>
+                      css={`ali:center bac:transparent pal:10 bor:5 flex row juc:space-between mih:24 clb`}>
                       <Text
                         css={`desc fos:13 invertco`}>
                         {item.label}
