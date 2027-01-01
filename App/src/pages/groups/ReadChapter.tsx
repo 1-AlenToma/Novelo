@@ -278,6 +278,67 @@ const Modoles = () => {
   );
 };
 
+const ChapterProgress = React.memo(({
+  bookName,
+  Timer
+}: {
+  bookName: string;
+  Timer: ReturnType<typeof useTimer>;
+}) => {
+  const { locMem } = useLocalMemo();
+  context.useHook("appSettings.backgroundColor", "player.currentChapterSettings");
+
+  return (
+    <View css={`band he:110 bottom maw-100% juc:center ali:center pal:10 par:10 botw:1 invert boc:${invertColor(context.appSettings.backgroundColor)}`}>
+      <ContextContainer
+        stateItem={locMem({ chapterSliderValue: undefined })}
+        globalStateKeys={locMem([
+          "player.currentChapterIndex",
+          "player.showController"
+        ])}
+        render={locMem((state: any) => (
+          <>
+            <Text css="desc fos:13">
+              {context.player.procent(state.chapterSliderValue)}
+            </Text>
+            <View css="wi-100% juc:center fld-row position-relative left-1 ali:center">
+              <Slider
+                renderAboveThumbComponent={undefined}
+                css="invert"
+                disableTimer={true}
+                buttons={true}
+                value={state.chapterSliderValue == undefined ? context.player.currentChapterIndex : state.chapterSliderValue}
+                onValueChange={locMem((value: number) => {
+                  Timer.clear();
+                  state.chapterSliderValue = parseInt(value.toString()) as any;
+                })}
+                animationType="spring"
+                onSlidingComplete={locMem((index: number) => {
+                  Timer(async () => {
+                    await context.player.jumpTo(parseInt(index.toString()));
+                    state.chapterSliderValue = undefined;
+                  });
+                })}
+                minimumValue={0}
+                maximumValue={context.player.novel.chapters.length - 1}
+              />
+            </View>
+          </>
+        ))}
+      />
+
+      <View css="clearwidth maw-95% overflow-hidden ali:center juc:center ">
+        <Text numberOfLines={1} css="header bold fos:16 fontStyle:italic invertco">
+          {bookName}
+        </Text>
+        <Text numberOfLines={1} css="desc color:red fos-12">
+          {context.player.currentChapterSettings?.name}
+        </Text>
+      </View>
+    </View>
+  );
+});
+
 const Controller = ({ state, ...props }: any) => {
   const { locMem, locMemo } = useLocalMemo();
   useDbHook(
@@ -293,8 +354,24 @@ const Controller = ({ state, ...props }: any) => {
     "player._playing",
     "size",
     "player.book.textReplacements",
-    "player.currentChapterSettings",
-    ...locMemo(() => Object.keys(context.appSettings).map(x => `appSettings.${x}` as any))
+    "appSettings.backgroundColor",
+    "appSettings.lockScreenType",
+    "appSettings.navigationType",
+    "appSettings.fontStyle",
+    "appSettings.textAlign",
+    "appSettings.fontName",
+    "appSettings.fontSize",
+    "appSettings.lineHeight",
+    "appSettings.sentenceMargin",
+    "appSettings.margin",
+    "appSettings.useSentenceBuilder",
+    "appSettings.normalizeText",
+    "appSettings.use3D",
+    "appSettings.shadowLength",
+    "appSettings.ttsVoiceId",
+    "appSettings.firstChunkMode",
+    "appSettings.ttsTargetChars",
+    "appSettings.rate"
   );
 
 
@@ -320,7 +397,7 @@ const Controller = ({ state, ...props }: any) => {
     ...rest
   }: AppSettings | Record<string, any>, timerSpeed?: number) => {
     Timer(() => {
-      context.batch(async () => {
+      context.batch(() => {
         if (fontSize != undefined) {
           context.appSettings.fontSize = fontSize;
           context.appSettings.lineHeight = fontSize * context.lineHeight;
@@ -356,55 +433,11 @@ const Controller = ({ state, ...props }: any) => {
   });
 
   const isManga = locMemo(() => state.novel.type?.isManga() === true, state.novel.type);
-  console.log("isManga", isManga, state.novel.type)
-
   return (
     <>
-      {context.player.showController ? <View
-        css={`band he:110 bottom maw-100% juc:center ali:center pal:10 par:10 botw:1 invert boc:${invertColor(context.appSettings.backgroundColor)}`}>
-
-        <ContextContainer stateItem={locMem({ chapterSliderValue: undefined })}
-          globalStateKeys={locMem(["player.currentChapterIndex", "player.showController"])}
-          render={locMem((state: any) => {
-            return (<>
-              <Text css="desc fos:13">
-                {context.player.procent(state.chapterSliderValue)}
-              </Text>
-              <View css="wi-100% juc:center fld-row position-relative left-1 ali:center">
-                <Slider
-                  renderAboveThumbComponent={undefined}
-                  css="invert"
-                  disableTimer={true}
-                  buttons={true}
-                  value={state.chapterSliderValue == undefined ? context.player.currentChapterIndex : state.chapterSliderValue}
-                  onValueChange={locMem((v: number) => {
-                    Timer.clear();
-                    state.chapterSliderValue = parseInt(v.toString()) as any
-                  })}
-                  animationType="spring"
-                  onSlidingComplete={locMem((index: number) => {
-                    Timer(async () => {
-                      await context.player.jumpTo(parseInt(index.toString()));
-                      state.chapterSliderValue = undefined;
-                    });
-                  })}
-                  minimumValue={0}
-                  maximumValue={context.player.novel.chapters.length - 1}
-                />
-              </View></>)
-          })} />
-
-        <View css="clearwidth maw-95% overflow-hidden ali:center juc:center ">
-          <Text
-            numberOfLines={1}
-            css="header bold fos:16 fontStyle:italic invertco">
-            {state.book.name}
-          </Text>
-          <Text numberOfLines={1} css="desc color:red fos-12">
-            {context.player.currentChapterSettings?.name}
-          </Text>
-        </View>
-      </View> : null}
+      {context.player.showController ? (
+        <ChapterProgress bookName={state.book.name} Timer={Timer} />
+      ) : null}
       <Header
         ifTrue={context.player.showController}
         css={`absolute to:0 bobw:1 he-45 boc:${invertColor(context.appSettings.backgroundColor)}`}

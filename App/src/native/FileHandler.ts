@@ -70,7 +70,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
     console.log("Deleting", fileUri)
     if (this.enableCaching)
       this.DownloadedFiles.delete(fileUri);
-    if (await this.exists(file))
+    if (await RNF.exists(fileUri))
       await RNF.unlink(fileUri);
     this.trigger("Delete", file, fileUri);
   }
@@ -159,14 +159,27 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
   async allFilesInfos(recrusive?: boolean, path?: string) {
     if (!path)
       await this.checkDir();
-    let fileUri = path ?? this.getName("");
-    let dirs: IReadDirItem[] = [];
-    dirs = await RNF.readDir(fileUri, true);
-    console.log("getting fileInfos for ", fileUri)
-    if (recrusive)
-      for (let item of dirs.filter(x => x.isDirectory))
-        dirs = [...dirs, ...(await this.allFilesInfos(recrusive, item.path))]
-    return dirs.filter(x => x.isFile);
+    const fileUri = path ?? this.getName("");
+    const files: IReadDirItem[] = [];
+    const readDirectory = async (directory: string): Promise<void> => {
+      const entries = await RNF.readDir(directory, true);
+      console.log("getting fileInfos for ", directory)
+
+      for (const entry of entries) {
+        if (entry.isFile)
+          files.push(entry);
+      }
+
+      if (recrusive) {
+        for (const entry of entries) {
+          if (entry.isDirectory)
+            await readDirectory(entry.path);
+        }
+      }
+    };
+
+    await readDirectory(fileUri);
+    return files;
   }
 
   async copy(source: string, des: string) {
@@ -182,15 +195,24 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
   }
 
   async allFiles(folder?: string) {
-    let fileUri = folder ?? this.getName("");
-    if (!await this.RNF.exists(fileUri))
-      return [];
-    let files: string[] = [];
-    let dirs = await RNF.readDir(fileUri, true);
-    for (let dir of dirs.filter(x => x.isDirectory)) {
-      files = [...files, ...(await this.allFiles(dir.path))]
-    }
-    files = [...files, ...dirs.filter(x => x.isFile).map(x => cleanPath(x.path))]
+    const fileUri = folder ?? this.getName("");
+    const files: string[] = [];
+    const readDirectory = async (directory: string): Promise<void> => {
+      if (!await this.RNF.exists(directory))
+        return;
+
+      const entries = await RNF.readDir(directory, true);
+      for (const entry of entries) {
+        if (entry.isDirectory)
+          await readDirectory(entry.path);
+      }
+      for (const entry of entries) {
+        if (entry.isFile)
+          files.push(cleanPath(entry.path));
+      }
+    };
+
+    await readDirectory(fileUri);
     return files;
   }
 
@@ -213,7 +235,7 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
       console.log("reading from cach", fileUri);
       return dItem as string;
     }
-    if (await this.exists(file)) {
+    if (await RNF.exists(fileUri)) {
       text = (await RNF.readFile(fileUri, type != "json" ? (type ?? "utf8") : "utf8") as string);
       if (!fileUri.isImage())
         text = await text.decodeAsync();
@@ -272,7 +294,14 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
     validator?: (x: any) => boolean,
     updateState?: "New" | "NewDelete"
   ) {
-    const localCach = useRef(new Map<string, { changed: boolean, item: string }>()).current;
+    const localCach = useRef(new Map<string, {
+      changed: boolean;
+      item: string;
+      type: EncodingType | undefined;
+      loaded: boolean;
+      value: any;
+    }>()).current;
+    const pendingWrites = useRef(new Set<string>()).current;
     const files = useRef([] as string[]);
     const state = buildState({
       fileItems: [] as (T & { deleteFile: () => Promise<void>, __fileName?: string | undefined })[]
@@ -291,7 +320,15 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
         fromDisabled?: string
       ) => {
         const op = _op?.[0];
+        if (op === "Write") {
+          if (fileName)
+            pendingWrites.add(fileName);
+          if (fullName)
+            pendingWrites.add(fullName);
+        }
         timer(async () => {
+          const writes = Array.from(pendingWrites);
+          pendingWrites.clear();
           console.warn("op", op, fileName, "fullName", fullName)
           if (this.disabled) {
             return;
@@ -309,6 +346,12 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
             if ((updateState === "New" || (updateState == "NewDelete" && op != "Delete")) && files.current.find(x => x === fileName || x == fullName)) {
               return;
             }
+          }
+          if (!this.allFilesReaded) {
+            localCach.clear();
+          } else {
+            for (const file of writes)
+              localCach.delete(file);
           }
           // await loader.show();
           if (this.allFilesReaded && this.enableCaching && !fromDisabled)
@@ -347,10 +390,10 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
             else continue;
           }
           console.log("reloading", file)
-          let item = await loadContent(
-            file,
-            globalType
-          );
+          const cached = localCach.get(file);
+          let item = cached?.loaded && cached.type === globalType
+            ? cached.value
+            : await loadContent(file, globalType);
           if (!item) continue;
           ims.push(item);
         } catch (e) {
@@ -375,11 +418,11 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
       file: string,
       type?: EncodingType
     ) => {
-      let k = file + (type && type != "json" ? type : "utf8")
       let item = await this.read(file, type && type != "json" ? type : "utf8");
 
       if (!item) return item;
-      localCach.set(file, { item, changed: !localCach.has(file) || item !== localCach.get(file)?.item });
+      const changed = !localCach.has(file) || item !== localCach.get(file)?.item;
+      let value: any = item;
       if (type === "json") {
         try {
           let tm = JSON.parse(item);
@@ -390,12 +433,13 @@ export default class FileHandler extends EventTrigger<any, "Write" | "Delete" | 
               await context.imageCache.deleteDir(tm.imagePath);
             await this.delete(file);
           };
-          return tm;
+          value = tm;
         } catch (e) {
           console.error(e, file);
         }
       }
-      return item;
+      localCach.set(file, { item, changed, type, loaded: true, value });
+      return value;
     };
 
     return {

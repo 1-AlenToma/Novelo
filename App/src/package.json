@@ -105,7 +105,7 @@
     "react-native-webview": "^17.2.0",
     "react-native-worklets": "0.13.3",
     "react-native-zip-archive": "^9.5.3",
-    "react-smart-state": "^1.1.6",
+    "react-smart-state": "^1.1.7",
     "reanimated-color-picker": "^5.3.0",
     "rn-update-apk": "^5.0.0",
     "util": "^0.12.5"

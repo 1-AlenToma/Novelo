@@ -1,5 +1,5 @@
 import CStyle from "./components/CStyle";
-import { cssTranslator, useLocalMemo } from "react-native-short-style";
+import { css_translator, useLocalMemo } from "react-native-short-style";
 import IDOMParser from "advanced-html-parser";
 import { Document, Node, Options, Element as _HtmlElement } from "advanced-html-parser/types"
 import * as Methods from "./Methods";
@@ -623,7 +623,7 @@ String.prototype.safeSplit = function (c: string, index: number) {
 
 String.prototype.css = function (id?: string) {
     let styleText = String(this).toString();
-    return cssTranslator(styleText, CStyle);
+    return css_translator(styleText, CStyle);
 };
 
 String.prototype.imageUrlSize = function (size: string) {

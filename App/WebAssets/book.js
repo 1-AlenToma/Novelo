@@ -826,21 +826,28 @@ const create = async (option) => {
             return (startReached() || endReached())
         }
 
-        const getScrollProcent = () => {
-            let total = option.scrollType == "Pagination" ? scrollabeView.scrollWidth : scrollabeView.scrollHeight;
-            let scrollValue = option.scrollType == "Pagination" ? scrollabeView.scrollLeft : scrollabeView.scrollTop;
-            let minus = 0;
-            if (option.scrollType == "Pagination" && option.addPrev)
-                minus += scrollabeView.clientWidth;
-            if (option.scrollType == "Pagination" && option.addNext)
-                minus += scrollabeView.clientWidth;
-            if (option.scrollType == "Scroll" && option.addPrev)
-                minus += 150;
-            if (option.scrollType == "Scroll" && option.addNext)
-                minus += 150;
 
-            total -= minus;
-            return (scrollValue / total) * 100
+
+        const getScrollProcent = () => {
+            const isPagination = option.scrollType === "Pagination";
+
+            const totalSize = isPagination ? scrollabeView.scrollWidth : scrollabeView.scrollHeight;
+            const viewSize = isPagination ? scrollabeView.clientWidth : scrollabeView.clientHeight;
+            const rawScroll = isPagination ? scrollabeView.scrollLeft : scrollabeView.scrollTop;
+
+            const prevOffset = option.addPrev ? (isPagination ? viewSize : option.scrollType == "Scroll" ? 150 : 0) : 0;
+            const nextOffset = option.addNext ? (isPagination ? viewSize : option.scrollType == "Scroll" ? 150 : 0) : 0;
+
+            // Adjust both the current scroll position and the total scrollable distance
+            const currentScroll = rawScroll - prevOffset;
+            const maxScroll = totalSize - viewSize - prevOffset - nextOffset;
+
+            // Prevent division by zero if content doesn't overflow
+            if (maxScroll <= 0) return 0;
+
+            // Clamp between 0 and 100 to handle rubber-band overscrolling
+            const percent = (currentScroll / maxScroll) * 100;
+            return Math.min(100, Math.max(0, percent));
         }
 
 
